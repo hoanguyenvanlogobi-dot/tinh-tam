@@ -116,6 +116,7 @@
       <select id="list" aria-label="Chọn kinh chú"></select>
       <details id="attribution" class="benefit" hidden><summary>Bản dịch và nguồn kinh</summary><div class="body"></div></details>
       <details id="bookBenefit" class="benefit" hidden><summary>Công đức và lợi ích của kinh</summary><div class="body"></div></details>
+      <details id="bookExplain" class="benefit" hidden><summary>Diễn giải phẩm kinh</summary><div class="body"></div></details>
       <div id="copies" class="meter">
         <label>Mục tiêu <select class="goal"></select></label>
         <span class="status"></span>
@@ -238,6 +239,15 @@
   <div id="authLoggedOut">
     <p class="fine">Đăng ký tài khoản Google mới sẽ được tặng <strong>1 Chìa khóa mở kinh</strong> và đồng bộ lịch sử trì niệm, chép kinh, điểm công đức, giấy chứng nhận vào cơ sở dữ liệu.</p>
     <div id="gSignInBtn" class="gBtnWrap"></div>
+    <div id="localAuthBox" class="localAuthBox">
+      <input id="localEmail" class="entry" maxlength="80" placeholder="Email hoặc tên đăng nhập…">
+      <input id="localName" class="entry" maxlength="60" placeholder="Tên / Pháp danh (nếu tạo tài khoản mới)…">
+      <input id="localPass" class="entry" type="password" maxlength="80" placeholder="Mật khẩu (tối thiểu 4 ký tự)…">
+      <div class="row end">
+        <button id="localLoginBtn" class="ghost" type="button">Đăng nhập</button>
+        <button id="localRegBtn" class="primary" type="button">Tạo tài khoản (+1 Chìa khóa)</button>
+      </div>
+    </div>
     <div id="gSetupBox" class="setupBox" hidden>
       <p class="fine"><strong>Cần cấu hình Google Client ID:</strong> Để bật nút đăng nhập Google trên <code>http://localhost:8108</code>, tạo Web OAuth Client ID tại <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (thêm Authorized JavaScript origin là <code>http://localhost:8108</code>) rồi dán vào đây:</p>
       <div class="row">
@@ -256,6 +266,9 @@
     </div>
     <p id="syncStatus" class="fine">Đã kết nối cơ sở dữ liệu.</p>
     <div class="row end">
+      <button id="exportBackup" class="ghost small" type="button">Tải sao lưu</button>
+      <button id="importBackup" class="ghost small" type="button">Khôi phục</button>
+      <input type="file" id="importFile" accept=".json" hidden>
       <button id="syncNow" class="ghost" type="button">Đồng bộ ngay</button>
       <button id="logoutBtn" class="ghost danger" type="button">Đăng xuất</button>
     </div>
@@ -336,6 +349,7 @@
     <p id="series" class="fine"></p>
     <h2 id="readingTitle"></h2>
     <p id="translator" class="fine"></p>
+    <details id="readingExplain" class="benefit" hidden open><summary>Diễn giải phẩm kinh</summary><div class="body"></div></details>
     <div id="passage"></div>
     <p id="reference" class="fine"></p>
   </article>
@@ -350,6 +364,7 @@
 
 <script src="data.js"></script>
 <script src="sutras.js"></script>
+<script src="phapcu.js"></script>
 <script src="lake.js"></script>
 <script src="app.js"></script>
 </body>
