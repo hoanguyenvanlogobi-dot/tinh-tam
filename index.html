@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="art" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cc7783"/><stop offset="1" stop-color="#fff1e1"/>
+    </linearGradient>
+    <symbol id="lotus" viewBox="0 0 100 64">
+      <g transform="translate(50 52)" fill="url(#petal)" stroke="#b96973" stroke-width=".8">
+        <path transform="rotate(-68)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path transform="rotate(68)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path transform="rotate(-43)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path transform="rotate(43)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path transform="rotate(-22)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path transform="rotate(22)" d="M0 0C-9-12-8-30 0-42C8-30 9-12 0 0Z"/>
+        <path d="M0 0C-9-12-8-30 0-44C8-30 9-12 0 0Z"/>
+      </g>
+      <path d="M18 56Q50 66 82 56Q50 60 18 56Z" fill="#578572"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <a class="brand" href="#" data-tab="practice"><svg><use href="#lotus"/></svg>Tĩnh Tâm</a>
+  <nav>
+    <button data-tab="practice" class="active">Trì niệm</button>
+    <button data-tab="books">Đọc &amp; chép</button>
+    <button data-tab="merit">Công đức</button>
+    <button data-tab="journal">Nhật ký</button>
+  </nav>
+  <div class="tools">
+    <button id="accountBtn" class="acctBtn" title="Đăng nhập Google để lưu lịch sử" aria-label="Tài khoản Google">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Đăng nhập</span>
+    </button>
+    <button id="theme" class="round" title="Giao diện ban đêm" aria-label="Giao diện ban đêm">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <button id="bell" class="round" title="Bật tiếng chuông" aria-label="Bật tiếng chuông">
+      <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path class="mute" d="M4 4l16 16" stroke="currentColor" stroke-width="1.7"/></svg>
+    </button>
+    <button id="openPrefs" class="round" title="Cài đặt" aria-label="Cài đặt">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- TRÌ NIỆM -->
+  <section id="practice" class="tab">
+    <select id="choose" aria-label="Chọn danh hiệu hoặc câu chú"></select>
+    <h1 id="phrase">A Di Đà Phật</h1>
+    <a id="source" class="source" target="_blank" rel="noopener" hidden>Nguồn</a>
+
+    <div class="dial">
+      <svg id="beads" viewBox="0 0 300 300"></svg>
+      <div class="center">
+        <svg class="lotusIcon"><use href="#lotus"/></svg>
+        <strong id="count">0</strong>
+        <small>/ 108 biến</small>
+      </div>
+    </div>
+
+    <form id="chant" autocomplete="off">
+      <input id="entry" class="entry" placeholder="Gõ câu niệm Phật tại đây…" aria-label="Gõ A Di Đà Phật">
+      <button class="primary">Ghi nhận</button>
+    </form>
+    <div id="msg" class="msg" aria-live="polite"></div>
+    <div class="bottom">
+      <label><input type="checkbox" id="plain"> Cho phép gõ không dấu</label>
+      <button id="reset" class="link">Bắt đầu lại</button>
+    </div>
+
+    <div id="rounds" class="meter">
+      <label>Mục tiêu <select class="goal"></select></label>
+      <span class="status"></span>
+      <progress max="108" value="0"></progress>
+    </div>
+
+    <div id="chantTools" class="row">
+      <button id="listenChant" class="ghost">Nghe câu niệm</button>
+      <select id="chantVoice" aria-label="Chọn giọng đọc"></select>
+      <button id="dedicateChant" class="ghost">Hồi hướng</button>
+    </div>
+
+    <details class="benefit" id="benefit">
+      <summary>Công đức và lợi ích khi trì niệm</summary>
+      <div class="body"></div>
+    </details>
+  </section>
+
+  <!-- ĐỌC & CHÉP -->
+  <section id="books" class="tab" hidden>
+    <div class="titleRow">
+      <h2>Đọc và chép kinh</h2>
+      <span class="spacer"></span>
+      <span id="keyBadge" class="badge"></span>
+      <button id="addBook" class="shelf">+ Thêm bài</button>
+    </div>
+    <div id="featured"></div>
+    <h3 class="sub">Kinh, kệ ngắn &amp; bài tự thêm</h3>
+    <div id="short"></div>
+    <p id="hint" class="hint">Chọn bộ kinh ở trên để mở mục lục, hoặc chọn một bài ngắn. Mỗi dòng sẽ hiện lần lượt để bạn đối chiếu khi gõ.</p>
+
+    <div id="reader" hidden>
+      <select id="list" aria-label="Chọn kinh chú"></select>
+      <details id="attribution" class="benefit" hidden><summary>Bản dịch và nguồn kinh</summary><div class="body"></div></details>
+      <details id="bookBenefit" class="benefit" hidden><summary>Công đức và lợi ích của kinh</summary><div class="body"></div></details>
+      <div id="copies" class="meter">
+        <label>Mục tiêu <select class="goal"></select></label>
+        <span class="status"></span>
+        <small class="note"></small>
+      </div>
+      <div class="progressRow">
+        <span id="lineCount">0 / 0 dòng đã chép</span>
+        <span class="spacer"></span>
+        <button id="readAll" class="ghost small">Đọc toàn bài</button>
+        <button id="dedicateBook" class="ghost small">Hồi hướng</button>
+        <button id="deleteBook" class="ghost small danger" hidden>Xóa bài</button>
+      </div>
+      <progress id="lineProgress" value="0" max="1"></progress>
+      <p id="line" class="line"></p>
+      <label class="check"><input type="checkbox" id="plainCopy"> Chép không dấu và bỏ qua dấu câu</label>
+      <form id="copy" autocomplete="off">
+        <textarea id="copyEntry" class="entry" rows="3" placeholder="Gõ lại dòng trên…"></textarea>
+        <div id="proof" class="proof" hidden></div>
+        <div class="row end">
+          <button type="button" id="download" class="ghost" disabled>Tải bản chép</button>
+          <button id="next" class="primary">Ghi nhận</button>
+        </div>
+      </form>
+      <button id="advance" class="primary wide" hidden></button>
+    </div>
+  </section>
+
+  <!-- CÔNG ĐỨC & CHỨNG NHẬN -->
+  <section id="merit" class="tab" hidden>
+    <h2>Công đức &amp; Điểm danh</h2>
+    <div id="meritStats" class="stats"></div>
+
+    <div class="cardBox nameBox">
+      <label class="fine" for="practitioner">Tên hoặc pháp danh người tụng / chép kinh (in trên giấy chứng nhận)</label>
+      <input id="practitioner" class="entry" maxlength="60" placeholder="Nhập tên hoặc pháp danh của bạn…">
+    </div>
+
+    <div class="cardBox" id="checkinCard">
+      <div class="titleRow">
+        <div>
+          <h3>Điểm danh hằng ngày</h3>
+          <p id="checkinInfo" class="fine">Điểm danh mỗi ngày để nhận +10 điểm công đức và duy trì chuỗi tu tập.</p>
+        </div>
+        <button id="checkinBtn" class="primary">Điểm danh (+10)</button>
+      </div>
+      <div id="weekStreak" class="weekStreak"></div>
+    </div>
+
+    <div class="cardBox" id="dailyGoalCard">
+      <div class="titleRow">
+        <h3>Mục tiêu 108 biến hôm nay</h3>
+        <span id="dailyRewardBadge" class="badge"></span>
+      </div>
+      <p id="dailyStatus" class="fine">0 / 108 biến chú hoặc kinh hôm nay · Đủ 108 biến nhận +108 điểm công đức.</p>
+      <progress id="dailyProgress" max="108" value="0"></progress>
+    </div>
+
+    <div class="titleRow">
+      <h3 class="sub">Giấy chứng nhận công đức (mỗi 10.800 biến)</h3>
+      <button id="previewCert" class="ghost small">Xem mẫu chứng nhận</button>
+    </div>
+    <div id="certList" class="certGrid"></div>
+
+    <h3 class="sub">Tiến độ hướng tới 10.800 biến</h3>
+    <div id="milestoneList" class="milestoneList"></div>
+  </section>
+
+  <!-- NHẬT KÝ -->
+  <section id="journal" class="tab" hidden>
+    <div class="titleRow">
+      <h2>Nhật ký thực hành</h2>
+      <button id="clearJournal" class="link">Xóa nhật ký</button>
+    </div>
+    <div id="stats" class="stats"></div>
+    <ul id="log"></ul>
+  </section>
+</main>
+
+<!-- Giấy chứng nhận công đức -->
+<dialog id="certModal">
+  <div class="dlgHead"><h2>Giấy chứng nhận công đức</h2><button class="x" data-close aria-label="Đóng">✕</button></div>
+  <div id="certPreview" class="certPaper">
+    <svg class="certLotus"><use href="#lotus"/></svg>
+    <p class="certOrg">TĨNH TÂM · ẤN TỐNG &amp; HÀNH TRÌ</p>
+    <h3 class="certTitle">GIẤY CHỨNG NHẬN CÔNG ĐỨC</h3>
+    <p class="certSub">Trân trọng ghi nhận tâm thành tinh tấn trì tụng và biên chép</p>
+    <p id="certHolder" class="certHolder"></p>
+    <p id="certItemName" class="certName"></p>
+    <p id="certDesc" class="certDesc"></p>
+    <div class="certFoot">
+      <span id="certDate"></span>
+      <span class="seal">TĨNH TÂM</span>
+    </div>
+  </div>
+  <div class="row end">
+    <button id="downloadCert" class="primary">Tải ảnh chứng nhận (.png)</button>
+    <button class="ghost" data-close>Đóng</button>
+  </div>
+</dialog>
+
+<!-- Mở khóa bộ kinh -->
+<dialog id="unlockModal">
+  <div class="dlgHead"><h2 id="unlockTitle">Mở khóa bộ kinh</h2><button class="x" data-close aria-label="Đóng">✕</button></div>
+  <p class="fine">Bạn có thể mở khóa bộ kinh này bằng <strong>1 Chìa khóa công đức</strong> (tặng khi chép hoàn thiện 100% một bộ kinh) <em>hoặc</em> hoàn thiện 100% bộ kinh trước đó và quy đổi <strong>1.000 điểm công đức</strong>.</p>
+  <div class="condList">
+    <div id="unlockKeyCond" class="condRow"></div>
+    <div id="unlockPrevCond" class="condRow"></div>
+    <div id="unlockPtsCond" class="condRow"></div>
+  </div>
+  <div class="row end">
+    <button id="unlockWithKey" class="primary">Dùng 1 Chìa khóa mở kinh</button>
+    <button id="confirmUnlock" class="ghost">Quy đổi 1.000 điểm</button>
+    <button class="ghost" data-close>Đóng</button>
+  </div>
+</dialog>
+
+<!-- Tài khoản Google -->
+<dialog id="accountModal">
+  <div class="dlgHead"><h2>Tài khoản &amp; Lưu trữ đám mây</h2><button class="x" data-close aria-label="Đóng">✕</button></div>
+  <div id="authLoggedOut">
+    <p class="fine">Đăng ký tài khoản Google mới sẽ được tặng <strong>1 Chìa khóa mở kinh</strong> và đồng bộ lịch sử trì niệm, chép kinh, điểm công đức, giấy chứng nhận vào cơ sở dữ liệu.</p>
+    <div id="gSignInBtn" class="gBtnWrap"></div>
+    <div id="gSetupBox" class="setupBox" hidden>
+      <p class="fine"><strong>Cần cấu hình Google Client ID:</strong> Để bật nút đăng nhập Google trên <code>http://localhost:8108</code>, tạo Web OAuth Client ID tại <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (thêm Authorized JavaScript origin là <code>http://localhost:8108</code>) rồi dán vào đây:</p>
+      <div class="row">
+        <input id="clientIdInput" class="entry" placeholder="xxxx.apps.googleusercontent.com">
+        <button id="saveClientId" class="primary small" type="button">Lưu</button>
+      </div>
+    </div>
+  </div>
+  <div id="authLoggedIn" hidden>
+    <div class="profileRow">
+      <img id="authAvatar" alt="Avatar" referrerpolicy="no-referrer">
+      <div>
+        <b id="authName"></b>
+        <small id="authEmail"></small>
+      </div>
+    </div>
+    <p id="syncStatus" class="fine">Đã kết nối cơ sở dữ liệu.</p>
+    <div class="row end">
+      <button id="syncNow" class="ghost" type="button">Đồng bộ ngay</button>
+      <button id="logoutBtn" class="ghost danger" type="button">Đăng xuất</button>
+    </div>
+  </div>
+  <p id="authMsg" class="msg" aria-live="polite"></p>
+</dialog>
+
+<!-- Cài đặt -->
+<dialog id="prefs">
+  <form method="dialog">
+    <h2>Cài đặt</h2>
+    <label class="fine">Tên người tụng / chép kinh
+      <input id="userName" class="entry" maxlength="60" placeholder="Tên hoặc pháp danh (vd: Diệu Âm)…">
+    </label>
+    <label class="check"><input type="checkbox" id="auto"> Tự ghi nhận khi gõ đúng câu niệm</label>
+    <label class="check"><input type="checkbox" id="large"> Chữ lớn khi chép kinh</label>
+    <p class="fine">Tiến độ và nội dung chỉ lưu trong trình duyệt trên thiết bị này. Xóa dữ liệu trang sẽ xóa cả nhật ký.</p>
+    <p class="fine">Giọng dự phòng eSpeak NG · <a href="speech/license.txt" target="_blank" rel="noopener">GPL 3.0</a> · <a href="speech/build.txt" target="_blank" rel="noopener">Mã nguồn</a></p>
+    <div class="row end"><button class="primary">Xong</button></div>
+  </form>
+</dialog>
+
+<!-- Hồi hướng -->
+<dialog id="dedication">
+  <div class="dlgHead"><h2>Hồi hướng</h2><button class="x" data-close aria-label="Đóng hồi hướng">✕</button></div>
+  <p id="offering" class="offering"></p>
+  <p class="fine">Lời nguyện gợi ý · Bạn có thể sửa theo tâm nguyện của mình.</p>
+  <textarea id="prayer" class="entry" rows="8"></textarea>
+  <p id="prayerInfo" class="fine"></p>
+  <div class="row end">
+    <button id="sayPrayer" class="ghost">Nghe hồi hướng</button>
+    <button id="restorePrayer" class="ghost">Dùng lời mẫu</button>
+  </div>
+</dialog>
+
+<!-- Thêm bài -->
+<dialog id="add">
+  <form id="newbook" method="dialog">
+    <h2>Thêm kinh chú</h2>
+    <input id="nameBook" class="entry" maxlength="100" placeholder="Tên bài kinh hoặc chú" required>
+    <textarea id="bodyBook" class="entry" rows="9" placeholder="Dán nội dung tại đây, mỗi dòng là một lượt chép." required></textarea>
+    <div class="row end">
+      <button type="button" class="ghost" data-close>Hủy</button>
+      <button class="primary" value="save">Lưu và chép</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Mục lục bộ kinh -->
+<dialog id="chapters">
+  <div class="dlgHead"><h2 id="workName"></h2><button class="x" data-close aria-label="Đóng mục lục">✕</button></div>
+  <p id="edition" class="fine"></p>
+  <details id="workInfo" class="benefit"><summary>Công đức và lợi ích của kinh</summary><div class="body"></div></details>
+  <input id="findPart" class="entry" placeholder="Tìm số phẩm hoặc tên phẩm…">
+  <div id="parts"></div>
+</dialog>
+
+<!-- Đọc toàn bài -->
+<dialog id="reading">
+  <div class="readerBar">
+    <button class="ghost small" data-close>‹ Quay lại</button>
+    <span class="spacer"></span>
+    <button id="smaller" class="ghost small">A−</button>
+    <button id="bigger" class="ghost small">A+</button>
+    <button id="writeNow" class="primary small">Chép</button>
+  </div>
+  <div class="audioTools">
+    <button id="speakAll" class="ghost small">Nghe đọc</button>
+    <button id="stopAll" class="ghost small" hidden>Dừng</button>
+    <select id="rate" aria-label="Tốc độ">
+      <option value=".7">0.7×</option><option value=".85">0.85×</option><option value="1" selected>1×</option>
+      <option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option>
+    </select>
+    <select id="voice" aria-label="Giọng đọc"><option value="">Tiếng Việt · tự chọn</option></select>
+  </div>
+  <p id="voiceInfo" class="fine">Giọng máy có thể đọc chưa chuẩn âm Phạn và Pāli.</p>
+  <article id="pages">
+    <p id="series" class="fine"></p>
+    <h2 id="readingTitle"></h2>
+    <p id="translator" class="fine"></p>
+    <div id="passage"></div>
+    <p id="reference" class="fine"></p>
+  </article>
+  <div class="readerBar bottomBar">
+    <button id="prevPart" class="ghost small">‹ Phẩm trước</button>
+    <span class="spacer"></span>
+    <button id="toTop" class="ghost small">Đầu bài</button>
+    <span class="spacer"></span>
+    <button id="nextPart" class="ghost small">Phẩm sau ›</button>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="sutras.js"></script>
+<script src="lake.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
