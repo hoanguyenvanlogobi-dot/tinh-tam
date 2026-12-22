@@ -344,13 +344,13 @@
   });
 
   /* ---------- Đọc & chép ---------- */
-  const WORKS = { voluongtho: 'Kinh Vô Lượng Thọ', diatang: 'Kinh Địa Tạng', vulan: 'Kinh Vu Lan Báo Hiếu', phaphoa: 'Kinh Diệu Pháp Liên Hoa' };
+  const WORKS = { voluongtho: 'Kinh Vô Lượng Thọ', phapcu: 'Kinh Pháp Cú', diatang: 'Kinh Địa Tạng', vulan: 'Kinh Vu Lan Báo Hiếu', phaphoa: 'Kinh Diệu Pháp Liên Hoa' };
   const WORK_ORDER = ['voluongtho', 'diatang', 'vulan', 'phaphoa'];
   const UNLOCK_COST = 1000;
   const partCount = w => w === 'vulan' ? 'Nghi thức và 2 bài kinh' : SUTRAS[w].parts.length + ' phẩm';
   const PARTS = [];
   Object.keys(WORKS).forEach(w => SUTRAS[w].parts.forEach((p, i) => PARTS.push({
-    id: w + '-' + i, work: w, part: i, title: p.title, lines: p.lines, credit: p.credit, url: p.url, source: p.source,
+    id: w + '-' + i, work: w, part: i, title: p.title, lines: p.lines, credit: p.credit, url: p.url, source: p.source, explain: p.explain || '',
     name: w === 'vulan' ? p.title : SUTRAS[w].name + ' · ' + p.title
   })));
   const allBooks = () => BOOKS.concat(PARTS, S.custom);
@@ -358,7 +358,7 @@
   const book = () => findBook(S.book);
   const prog = id => S.progress[id] || 0;
   const partBook = (w, i) => PARTS.find(b => b.work === w && b.part === i);
-  const isUnlocked = w => w === 'voluongtho' || (S.unlocked || []).includes(w);
+  const isUnlocked = w => w === 'voluongtho' || w === 'phapcu' || (S.unlocked || []).includes(w);
   function workProgress(w) {
     const list = PARTS.filter(b => b.work === w);
     const done = list.filter(b => (S.copies[b.id] || 0) > 0 || prog(b.id) >= b.lines.length).length;
@@ -510,6 +510,9 @@
     const bb = $('#bookBenefit');
     bb.hidden = !b.work; bb.open = false;
     if (b.work) bb.querySelector('.body').innerHTML = meritHtml(b.work);
+    const be = $('#bookExplain');
+    be.hidden = !b.explain; be.open = false;
+    if (b.explain) be.querySelector('.body').innerHTML = b.explain.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
     const nx = b.work && b.work !== 'vulan' && partBook(b.work, b.part + 1);
     const adv = $('#advance');
     adv.hidden = !(done && nx);
@@ -610,6 +613,9 @@
     $('#series').textContent = w ? SUTRAS[w].name : '';
     $('#readingTitle').textContent = w ? b.title : b.name;
     $('#translator').textContent = b.credit ? 'Dịch: ' + b.credit : '';
+    const re = $('#readingExplain');
+    re.hidden = !b.explain; re.open = true;
+    if (b.explain) re.querySelector('.body').innerHTML = b.explain.split('\n\n').map(p => `<p>${esc(p)}</p>`).join('');
     $('#passage').innerHTML = b.lines.map(l => `<p>${esc(l)}</p>`).join('');
     $('#reference').innerHTML = (b.url ? `<a href="${b.url}" target="_blank" rel="noopener">Phật Giáo VNS</a> · ` : '') +
       (b.source ? `<a href="${b.source}" target="_blank" rel="noopener">Đối chiếu bản gốc</a>` : '');
@@ -864,8 +870,18 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  /* ---------- Tài khoản Google & Đồng bộ ---------- */
-  let googleClientId = '', gsiLoaded = false;
+  /* ---------- Tài khoản & Đồng bộ (Backend SQLite + Local trên GitHub Pages) ---------- */
+  const ACCTS_KEY = 'tinhtam.accounts.v1', SESS_KEY = 'tinhtam.session.v1';
+  let googleClientId = '', gsiLoaded = false, hasBackend = false;
+  const loadAccts = () => JSON.parse(localStorage.getItem(ACCTS_KEY) || '{}');
+  const saveAccts = a => localStorage.setItem(ACCTS_KEY, JSON.stringify(a));
+  async function hashPass(p) {
+    if (window.crypto?.subtle) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tt:' + p));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return btoa(unescape(encodeURIComponent('tt:' + p)));
+  }
   function renderAccountUI() {
     const btn = $('#accountBtn');
     if (currentUser) {
@@ -880,10 +896,10 @@
       $('#authEmail').textContent = currentUser.email;
     } else {
       btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Đăng nhập</span>';
-      btn.title = 'Đăng nhập Google để lưu lịch sử';
+      btn.title = 'Đăng nhập để lưu lịch sử';
       $('#authLoggedOut').hidden = false;
       $('#authLoggedIn').hidden = true;
-      $('#gSetupBox').hidden = !!googleClientId;
+      $('#gSetupBox').hidden = !hasBackend || !!googleClientId;
     }
   }
   function applyCloudData(cloud, merge) {
@@ -918,6 +934,18 @@
   }
   async function syncToCloud(manual) {
     if (!currentUser) return;
+    if (currentUser.local) {
+      const accts = loadAccts();
+      if (accts[currentUser.id]) {
+        accts[currentUser.id].data = JSON.parse(JSON.stringify(S));
+        accts[currentUser.id].updatedAt = Math.floor(Date.now() / 1000);
+        saveAccts(accts);
+      }
+      const t = new Date().toLocaleTimeString('vi-VN');
+      $('#syncStatus').textContent = `Đã lưu vào tài khoản trên trình duyệt lúc ${t}.`;
+      if (manual) { $('#authMsg').textContent = '✓ Đã lưu dữ liệu tài khoản.'; $('#authMsg').className = 'msg'; }
+      return;
+    }
     try {
       const res = await fetch('/api/sync', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -984,21 +1012,96 @@
   async function initAuth() {
     try {
       const [cfgRes, meRes] = await Promise.all([fetch('/api/auth/config'), fetch('/api/auth/me')]);
-      const cfg = await cfgRes.json(), me = await meRes.json();
-      googleClientId = cfg.googleClientId || '';
-      if (me.user) {
-        currentUser = me.user;
-        if (me.data) applyCloudData(me.data, true);
-        if (grantWelcomeKey(currentUser)) syncToCloud(false);
-        if (me.updatedAt) $('#syncStatus').textContent = 'Đã đồng bộ lần cuối lúc ' + new Date(me.updatedAt * 1000).toLocaleString('vi-VN');
-      } else ensureGsi();
+      if (cfgRes.ok && meRes.ok) {
+        hasBackend = true;
+        const cfg = await cfgRes.json(), me = await meRes.json();
+        googleClientId = cfg.googleClientId || '';
+        if (me.user) {
+          currentUser = me.user;
+          if (me.data) applyCloudData(me.data, true);
+          if (grantWelcomeKey(currentUser)) syncToCloud(false);
+          if (me.updatedAt) $('#syncStatus').textContent = 'Đã đồng bộ lần cuối lúc ' + new Date(me.updatedAt * 1000).toLocaleString('vi-VN');
+        } else ensureGsi();
+      }
     } catch {}
+    if (!currentUser) {
+      const sid = localStorage.getItem(SESS_KEY);
+      const accts = loadAccts();
+      if (sid && accts[sid]) {
+        const a = accts[sid];
+        currentUser = { id: sid, email: a.email, name: a.name, picture: '', local: true };
+        if (a.data) applyCloudData(a.data, true);
+        if (a.updatedAt) $('#syncStatus').textContent = 'Đã lưu lần cuối lúc ' + new Date(a.updatedAt * 1000).toLocaleString('vi-VN');
+      }
+    }
     renderAccountUI();
   }
+  $('#localRegBtn').onclick = async () => {
+    const email = $('#localEmail').value.trim().toLowerCase();
+    const name = $('#localName').value.trim() || email.split('@')[0];
+    const pass = $('#localPass').value;
+    if (!email || pass.length < 4) { $('#authMsg').textContent = 'Vui lòng nhập email/tên đăng nhập và mật khẩu tối thiểu 4 ký tự.'; $('#authMsg').className = 'msg err'; return; }
+    const accts = loadAccts();
+    const id = 'local:' + email;
+    if (accts[id]) { $('#authMsg').textContent = 'Tài khoản này đã tồn tại. Hãy bấm Đăng nhập.'; $('#authMsg').className = 'msg err'; return; }
+    const hash = await hashPass(pass);
+    accts[id] = { email, name, hash, data: null, updatedAt: Math.floor(Date.now() / 1000) };
+    saveAccts(accts);
+    localStorage.setItem(SESS_KEY, id);
+    currentUser = { id, email, name, picture: '', local: true };
+    if (!S.userName) { S.userName = name; $('#practitioner').value = name; $('#userName').value = name; }
+    const gotGift = grantWelcomeKey(currentUser);
+    await syncToCloud(false);
+    renderAccountUI();
+    $('#authMsg').textContent = `✓ Đã tạo tài khoản ${name}.` + (gotGift ? ' Tặng +1 Chìa khóa mở kinh!' : '');
+    $('#authMsg').className = 'msg';
+  };
+  $('#localLoginBtn').onclick = async () => {
+    const email = $('#localEmail').value.trim().toLowerCase();
+    const pass = $('#localPass').value;
+    if (!email || !pass) { $('#authMsg').textContent = 'Vui lòng nhập email/tên đăng nhập và mật khẩu.'; $('#authMsg').className = 'msg err'; return; }
+    const accts = loadAccts();
+    const id = 'local:' + email, a = accts[id];
+    if (!a || a.hash !== await hashPass(pass)) { $('#authMsg').textContent = 'Sai tên đăng nhập hoặc mật khẩu.'; $('#authMsg').className = 'msg err'; return; }
+    localStorage.setItem(SESS_KEY, id);
+    currentUser = { id, email: a.email, name: a.name, picture: '', local: true };
+    if (!S.userName) { S.userName = a.name; $('#practitioner').value = a.name; $('#userName').value = a.name; }
+    if (a.data) applyCloudData(a.data, true);
+    const gotGift = grantWelcomeKey(currentUser);
+    await syncToCloud(false);
+    renderAccountUI();
+    $('#authMsg').textContent = `✓ Xin chào ${a.name}.` + (gotGift ? ' Tặng +1 Chìa khóa mở kinh!' : ' Đã tải dữ liệu tài khoản.');
+    $('#authMsg').className = 'msg';
+  };
+  $('#exportBackup').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'tinhtam', exportedAt: Date.now(), data: S }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'tinhtam-backup-' + dayKey() + '.json';
+    a.click();
+  };
+  $('#importBackup').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const j = JSON.parse(rd.result);
+        applyCloudData(j.data || j, true);
+        syncToCloud(false);
+        $('#authMsg').textContent = '✓ Đã khôi phục dữ liệu từ tệp sao lưu.'; $('#authMsg').className = 'msg';
+      } catch {
+        $('#authMsg').textContent = 'Tệp sao lưu không hợp lệ.'; $('#authMsg').className = 'msg err';
+      }
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  };
   $('#accountBtn').onclick = () => { $('#authMsg').textContent = ''; renderAccountUI(); ensureGsi(); $('#accountModal').showModal(); };
   $('#syncNow').onclick = () => syncToCloud(true);
   $('#logoutBtn').onclick = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    if (hasBackend) await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    localStorage.removeItem(SESS_KEY);
     currentUser = null; renderAccountUI(); ensureGsi();
     $('#authMsg').textContent = 'Đã đăng xuất. Dữ liệu vẫn được giữ trên trình duyệt này.'; $('#authMsg').className = 'msg';
   };
