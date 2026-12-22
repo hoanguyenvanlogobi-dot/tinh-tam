@@ -38,9 +38,9 @@
     <button data-tab="journal">Nhật ký</button>
   </nav>
   <div class="tools">
-    <button id="accountBtn" class="acctBtn" title="Đăng nhập Google để lưu lịch sử" aria-label="Tài khoản Google">
+    <button id="accountBtn" class="acctBtn" title="Tài khoản khách (lưu cục bộ)" aria-label="Tài khoản">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <span>Đăng nhập</span>
+      <span>Khách</span>
     </button>
     <button id="theme" class="round" title="Giao diện ban đêm" aria-label="Giao diện ban đêm">
       <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
@@ -237,7 +237,10 @@
 <dialog id="accountModal">
   <div class="dlgHead"><h2>Tài khoản &amp; Lưu trữ đám mây</h2><button class="x" data-close aria-label="Đóng">✕</button></div>
   <div id="authLoggedOut">
-    <p class="fine">Đăng ký tài khoản Google mới sẽ được tặng <strong>1 Chìa khóa mở kinh</strong> và đồng bộ lịch sử trì niệm, chép kinh, điểm công đức, giấy chứng nhận vào cơ sở dữ liệu.</p>
+    <div class="setupBox" style="margin-top:0">
+      <strong>Đang dùng: Tài khoản khách (lưu cục bộ)</strong>
+      <p class="fine" style="margin:4px 0 0">Mọi tiến độ trì niệm, chép kinh, điểm công đức và nhật ký đều được tự động lưu trên trình duyệt này. Tạo tài khoản hoặc đăng nhập bên dưới để nhận tặng <strong>1 Chìa khóa mở kinh</strong>.</p>
+    </div>
     <div id="gSignInBtn" class="gBtnWrap"></div>
     <div id="localAuthBox" class="localAuthBox">
       <input id="localEmail" class="entry" maxlength="80" placeholder="Email hoặc tên đăng nhập…">
@@ -266,12 +269,14 @@
     </div>
     <p id="syncStatus" class="fine">Đã kết nối cơ sở dữ liệu.</p>
     <div class="row end">
-      <button id="exportBackup" class="ghost small" type="button">Tải sao lưu</button>
-      <button id="importBackup" class="ghost small" type="button">Khôi phục</button>
-      <input type="file" id="importFile" accept=".json" hidden>
       <button id="syncNow" class="ghost" type="button">Đồng bộ ngay</button>
       <button id="logoutBtn" class="ghost danger" type="button">Đăng xuất</button>
     </div>
+  </div>
+  <div class="row end" style="margin-top:10px;border-top:1px dashed #d1ded7;padding-top:10px">
+    <button id="exportBackup" class="ghost small" type="button">Tải sao lưu (.json)</button>
+    <button id="importBackup" class="ghost small" type="button">Khôi phục (.json)</button>
+    <input type="file" id="importFile" accept=".json" hidden>
   </div>
   <p id="authMsg" class="msg" aria-live="polite"></p>
 </dialog>
