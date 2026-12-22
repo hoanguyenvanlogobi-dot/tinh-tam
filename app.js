@@ -895,8 +895,8 @@
       $('#authName').textContent = currentUser.name;
       $('#authEmail').textContent = currentUser.email;
     } else {
-      btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Đăng nhập</span>';
-      btn.title = 'Đăng nhập để lưu lịch sử';
+      btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Khách</span>';
+      btn.title = 'Tài khoản khách (lưu cục bộ trên trình duyệt)';
       $('#authLoggedOut').hidden = false;
       $('#authLoggedIn').hidden = true;
       $('#gSetupBox').hidden = !hasBackend || !!googleClientId;
@@ -1102,8 +1102,9 @@
   $('#logoutBtn').onclick = async () => {
     if (hasBackend) await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     localStorage.removeItem(SESS_KEY);
+    $('#localEmail').value = $('#localName').value = $('#localPass').value = '';
     currentUser = null; renderAccountUI(); ensureGsi();
-    $('#authMsg').textContent = 'Đã đăng xuất. Dữ liệu vẫn được giữ trên trình duyệt này.'; $('#authMsg').className = 'msg';
+    $('#authMsg').textContent = 'Đã chuyển về Tài khoản khách. Dữ liệu vẫn được giữ trên trình duyệt này.'; $('#authMsg').className = 'msg';
   };
   $('#saveClientId').onclick = async () => {
     const cid = $('#clientIdInput').value.trim();
