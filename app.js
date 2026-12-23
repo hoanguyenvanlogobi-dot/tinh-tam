@@ -5,7 +5,7 @@
     chant: 'adida', counts: {}, goals: {}, plain: false, plainCopy: false,
     auto: true, large: false, bell: false, dark: false, voice: 'neural:vi-VN-HoaiMyNeural', rate: '1',
     journal: [], custom: [], book: null, progress: {}, copies: {}, pos: {}, prayer: PRAYER, font: 22,
-    points: 0, checkins: [], daily: {}, dailyReward: {}, certs: [], userName: '', unlocked: ['voluongtho'], keys: 0, keyedWorks: [], loginKeyUsers: []
+    points: 0, checkins: [], daily: {}, dailyReward: {}, certs: [], userName: '', unlocked: ['voluongtho'], keys: 0, keyedWorks: [], loginKeyUsers: [], showBuddha: true, buddhaImg: 'buddha-1.jpg'
   }, JSON.parse(localStorage.getItem(KEY) || '{}'));
   let currentUser = null, syncTimer = null;
   const save = () => {
@@ -41,50 +41,25 @@
     });
   }
 
-  /* ---------- TTS (Giọng chuẩn Nam/Bắc + Web Speech + eSpeak NG dự phòng) ---------- */
-  const synth = window.speechSynthesis;
-  const voiceReady = !!(synth && window.SpeechSynthesisUtterance);
-  let voices = [], speechRun = 0, session = null, enginePromise, player, audioEl, audioUrl;
-  const NEURAL = [
-    ['neural:vi-VN-HoaiMyNeural', 'Giọng chuẩn · Hoài My (Nữ · Nam)'],
-    ['neural:vi-VN-NamMinhNeural', 'Giọng chuẩn · Nam Minh (Nam · Bắc)']
-  ];
+  /* ---------- TTS (Chỉ dùng giọng Hoài My) ---------- */
+  let speechRun = 0, session = null, audioEl, audioUrl;
   const neuralCache = new Map();
-
-  function loadVoices() {
-    voices = voiceReady ? synth.getVoices().filter(v => /^vi([-_]|$)/i.test(v.lang)) : [];
-    const build = sel => {
-      sel.replaceChildren();
-      NEURAL.forEach(([id, label]) => sel.add(new Option(label, id)));
-      sel.add(new Option('Tiếng Việt · tự chọn (thiết bị)', ''));
-      voices.forEach(v => sel.add(new Option(v.name, v.voiceURI)));
-      [['vi', 'Bắc'], ['vi-VN-x-central', 'Trung'], ['vi-VN-x-south', 'Nam']].forEach(([id, name]) =>
-        sel.add(new Option('Giọng máy · ' + name, 'local:' + id))
-      );
-      if (S.voice && (S.voice.startsWith('neural:') || S.voice.startsWith('local:') || voices.some(v => v.voiceURI === S.voice))) {
-        sel.value = S.voice;
-      } else sel.value = '';
-    };
-    build($('#voice'));
-    build($('#chantVoice'));
-  }
-  loadVoices();
-  if (voiceReady) synth.addEventListener('voiceschanged', loadVoices);
   $('#rate').value = S.rate || '1';
 
   function cancelAudio() {
     if (audioEl) { audioEl.onended = null; audioEl.onerror = null; try { audioEl.pause(); } catch {} audioEl = null; }
     if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
-    if (player) { player.onended = null; try { player.stop(); } catch {} player = null; }
-    if (voiceReady) synth.cancel();
+  }
+  function clearHighlight(nodes) {
+    (nodes || []).forEach(n => n && n.classList.remove('speaking'));
   }
   function stopSpeak() {
     speechRun++;
     if (session) {
-      const { btn, initial, info, node, onEnd } = session;
+      const { btn, initial, info, nodes, onEnd } = session;
       btn.textContent = initial;
       if (info) info.textContent = '';
-      if (node) node.classList.remove('speaking');
+      clearHighlight(nodes);
       session = null;
       cancelAudio();
       onEnd && onEnd();
@@ -92,82 +67,54 @@
     $('#stopAll').hidden = true;
   }
   function splitSpeech(text, node) {
-    return (text.match(/.{1,240}(?:\s+|$)|\S{1,240}/gu) || []).map(t => ({ text: t.trim(), node })).filter(t => t.text);
+    return (text.match(/.{1,380}(?:\s+|$)|\S{1,380}/gu) || []).map(t => ({ text: t.trim(), nodes: node ? [node] : [] })).filter(t => t.text);
   }
-  function fetchNeural(voiceId, rate, text) {
-    const key = voiceId + '|' + rate + '|' + text;
-    if (neuralCache.has(key)) return neuralCache.get(key);
-    const p = fetch('/api/tts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ voice: voiceId, rate, text })
-    }).then(r => {
-      if (r.status === 404) { const err = new Error('NO_BACKEND'); err.noBackend = true; throw err; }
-      if (!r.ok) throw new Error('TTS HTTP ' + r.status);
-      return r.blob();
-    }).catch(err => { neuralCache.delete(key); throw err; });
-    if (neuralCache.size > 40) neuralCache.delete(neuralCache.keys().next().value);
-    neuralCache.set(key, p);
+  function groupSpeech(ps) {
+    const out = [];
+    let buf = '', nodes = [];
+    const flush = () => {
+      if (buf.trim()) {
+        if (buf.length <= 420) out.push({ text: buf.trim(), nodes });
+        else splitSpeech(buf.trim(), nodes[0]).forEach((c, idx) => out.push({ text: c.text, nodes: idx === 0 ? nodes : [] }));
+      }
+      buf = ''; nodes = [];
+    };
+    ps.forEach(p => {
+      const t = p.textContent.trim();
+      if (!t) return;
+      const sep = buf ? (/[.!?…:;]$/.test(buf) ? ' ' : '. ') : '';
+      if (buf && (buf + sep + t).length > 480) flush();
+      buf += (buf ? (/[.!?…:;]$/.test(buf) ? ' ' : '. ') : '') + t;
+      nodes.push(p);
+    });
+    flush();
+    if (out.length > 1 && out[out.length - 1].text.length < 80) {
+      const last = out.pop(), prev = out[out.length - 1];
+      prev.text += (/[.!?…:;]$/.test(prev.text) ? ' ' : '. ') + last.text;
+      prev.nodes = prev.nodes.concat(last.nodes);
+    }
+    return out;
+  }
+  async function fetchNeural(text) {
+    if (neuralCache.has(text)) return neuralCache.get(text);
+    const p = (async () => {
+      for (let i = 0; i < 4; i++) {
+        const r = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voice: 'vi-VN-HoaiMyNeural', rate: 1, text })
+        });
+        if (r.ok) return r.blob();
+        if (r.status === 404) throw new Error('NO_BACKEND');
+        await new Promise(res => setTimeout(res, 300));
+      }
+      throw new Error('TTS_FAILED');
+    })().catch(err => { neuralCache.delete(text); throw err; });
+    if (neuralCache.size > 60) neuralCache.delete(neuralCache.keys().next().value);
+    neuralCache.set(text, p);
     return p;
   }
-  async function neuralSpeak(a, token, part) {
-    const voiceId = S.voice.slice(7);
-    const rate = +$('#rate').value || 1;
-    const label = voiceId === 'vi-VN-NamMinhNeural' ? 'Nam Minh (Bắc)' : 'Hoài My (Nam)';
-    if (a.info) a.info.textContent = `Đang tải giọng ${label}…`;
-    try {
-      const nextPart = a.parts[a.index + 1];
-      if (nextPart) fetchNeural(voiceId, rate, nextPart.text).catch(() => {});
-      const blob = await fetchNeural(voiceId, rate, part.text);
-      if (token !== speechRun) return;
-      audioUrl = URL.createObjectURL(blob);
-      audioEl = new Audio(audioUrl);
-      audioEl.onended = () => {
-        if (token !== speechRun) return;
-        cancelAudio(); a.index++; playChunk();
-      };
-      audioEl.onerror = () => {
-        if (token !== speechRun) return;
-        cancelAudio(); localSpeak(a, token, part);
-      };
-      await audioEl.play();
-      if (token === speechRun && a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · ${label}`;
-    } catch (e) {
-      if (token !== speechRun) return;
-      if (e && e.noBackend) a.fallback = true;
-      localSpeak(a, token, part);
-    }
-  }
-  async function localSpeak(a, token, part) {
-    if (a.info) a.info.textContent = 'Đang chuẩn bị giọng đọc…';
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') await ac.resume();
-      enginePromise = enginePromise || import('./speech/espeak-ng.js').then(m => m.default()).then(m => new m.eSpeakNGWorker());
-      const engine = await enginePromise;
-      if (token !== speechRun) return;
-      const id = S.voice && S.voice.startsWith('local:') ? S.voice.slice(6) : 'vi';
-      engine.set_voice(id);
-      engine.set_rate(Math.round(148 * (+$('#rate').value || 1)));
-      const frames = []; let length = 0;
-      engine.synthesize(part.text.normalize('NFC').replace(/(\p{L})-(?=\p{L})/gu, '$1 '), data => { frames.push(data); length += data.length; });
-      if (!length) { a.index++; return playChunk(); }
-      const buffer = ac.createBuffer(1, length, engine.get_samplerate()), output = buffer.getChannelData(0);
-      let cursor = 0;
-      for (const frame of frames) for (const sample of frame) output[cursor++] = sample / 32768;
-      player = ac.createBufferSource(); player.buffer = buffer; player.connect(ac.destination);
-      player.onended = () => { if (token !== speechRun) return; player = null; a.index++; playChunk(); };
-      player.start();
-      if (a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · eSpeak NG`;
-    } catch {
-      if (token !== speechRun) return;
-      enginePromise = null;
-      const info = a.info;
-      stopSpeak();
-      if (info) info.textContent = 'Giọng đọc chưa sẵn sàng. Hãy kiểm tra âm thanh và tải lại trang.';
-    }
-  }
-  function playChunk() {
+  async function playChunk() {
     if (!session) return;
     const token = ++speechRun, a = session, part = a.parts[a.index];
     if (!part) {
@@ -176,43 +123,56 @@
       if (info) info.textContent = 'Đã đọc xong.';
       return;
     }
-    if (a.node !== part.node) {
-      if (a.node) a.node.classList.remove('speaking');
-      a.node = part.node;
-      if (a.node) { a.node.classList.add('speaking'); a.node.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    clearHighlight(a.nodes);
+    a.nodes = part.nodes || [];
+    if (a.nodes.length) {
+      a.nodes.forEach(n => n.classList.add('speaking'));
+      a.nodes[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    if (S.voice && S.voice.startsWith('neural:') && !a.fallback) return neuralSpeak(a, token, part);
-    if (!voiceReady || !voices.length || (S.voice && S.voice.startsWith('local:')) || a.fallback) return localSpeak(a, token, part);
-    const u = new SpeechSynthesisUtterance(part.text);
-    u.lang = 'vi-VN'; u.rate = +$('#rate').value || 1;
-    const v = voices.find(v => v.voiceURI === $('#voice').value) || voices[0];
-    if (v) u.voice = v;
-    a.utterance = u;
-    if (a.info) a.info.textContent = v ? `${v.name} · ${a.index + 1} / ${a.parts.length}` : 'Đang thử giọng tiếng Việt của thiết bị…';
-    u.onstart = () => { if (token === speechRun && a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length}`; };
-    u.onend = () => { if (token !== speechRun) return; a.index++; playChunk(); };
-    u.onerror = () => { if (token !== speechRun) return; a.fallback = true; playChunk(); };
-    try { synth.speak(u); } catch { u.onerror(); }
+    const rate = +$('#rate').value || 1;
+    if (a.info) a.info.textContent = `Đang tải giọng Hoài My (${a.index + 1} / ${a.parts.length})…`;
+    try {
+      const blob = await fetchNeural(part.text);
+      if (token !== speechRun) return;
+      const nextPart = a.parts[a.index + 1];
+      if (nextPart) fetchNeural(nextPart.text).catch(() => {});
+      audioUrl = URL.createObjectURL(blob);
+      audioEl = new Audio(audioUrl);
+      audioEl.playbackRate = rate;
+      audioEl.onended = () => {
+        if (token !== speechRun) return;
+        cancelAudio(); a.index++; playChunk();
+      };
+      audioEl.onerror = () => {
+        if (token !== speechRun) return;
+        cancelAudio(); a.index++; playChunk();
+      };
+      await audioEl.play();
+      if (token === speechRun && a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · Hoài My`;
+    } catch (e) {
+      if (token !== speechRun) return;
+      if (e && e.message === 'NO_BACKEND') {
+        const info = a.info;
+        stopSpeak();
+        if (info) info.textContent = 'Giọng Hoài My cần chạy cùng máy chủ server.py.';
+        return;
+      }
+      a.index++;
+      playChunk();
+    }
   }
   function startSpeech(btn, info, parts, onEnd) {
     if (session && session.btn === btn) { stopSpeak(); return; }
     stopSpeak();
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {}
     if (!parts.length) { if (info) info.textContent = 'Không có nội dung để đọc.'; return; }
     session = { btn, info, initial: btn.textContent, index: 0, parts, onEnd };
     btn.textContent = btn === $('#speakAll') ? 'Tạm dừng' : 'Dừng đọc';
     $('#stopAll').hidden = btn !== $('#speakAll');
     playChunk();
   }
-  function onVoiceChange(val) {
-    S.voice = val; $('#voice').value = val; $('#chantVoice').value = val; save();
-    if (session && !session.paused) { session.fallback = false; speechRun++; cancelAudio(); playChunk(); }
-  }
-  $('#voice').onchange = () => onVoiceChange($('#voice').value);
-  $('#chantVoice').onchange = () => onVoiceChange($('#chantVoice').value);
   $('#rate').onchange = () => {
     S.rate = $('#rate').value; save();
-    if (session && !session.paused) { speechRun++; cancelAudio(); playChunk(); }
+    if (audioEl) audioEl.playbackRate = +S.rate || 1;
   };
 
   /* ---------- Tabs ---------- */
@@ -648,12 +608,12 @@
     }
     const ps = [...$('#passage').children], top = $('#pages').getBoundingClientRect().top;
     const start = Math.max(0, ps.findIndex(n => n.getBoundingClientRect().bottom > top));
-    startSpeech(speakBtn, $('#voiceInfo'), ps.slice(start).flatMap(n => splitSpeech(n.textContent, n)), endRead);
+    startSpeech(speakBtn, $('#voiceInfo'), groupSpeech(ps.slice(start)), endRead);
   };
   function endRead() {
     speakBtn.textContent = 'Nghe đọc'; $('#stopAll').hidden = true;
     $('#passage').querySelectorAll('.speaking').forEach(p => p.classList.remove('speaking'));
-    $('#voiceInfo').textContent = 'Giọng máy có thể đọc chưa chuẩn âm Phạn và Pāli.';
+    $('#voiceInfo').textContent = 'Đọc trọn bài bằng giọng Hoài My.';
   }
   $('#stopAll').onclick = () => { stopSpeak(); endRead(); };
   reading.addEventListener('close', () => { stopSpeak(); endRead(); });
@@ -838,13 +798,15 @@
 
   /* ---------- Cài đặt, giao diện & chuông ---------- */
   function renderTheme() {
+    const t = S.theme || (S.dark ? 'dark' : 'day');
+    S.theme = t;
+    S.dark = (t === 'dark' || t === 'indigo' || t === 'obsidian');
+    document.body.dataset.theme = t;
     document.body.classList.toggle('dark', S.dark);
-    const t = S.dark ? 'Giao diện ban ngày' : 'Giao diện ban đêm';
-    const b = $('#theme');
-    b.title = t; b.setAttribute('aria-label', t);
+    if ($('#themeSelect')) $('#themeSelect').value = t;
     if (window.paintLake) window.paintLake();
   }
-  $('#theme').onclick = () => { S.dark = !S.dark; save(); renderTheme(); };
+  $('#themeSelect').onchange = e => { S.theme = e.target.value; save(); renderTheme(); };
 
   function renderBell() {
     const b = $('#bell'); b.classList.toggle('on', S.bell);
@@ -863,9 +825,31 @@
   $('#practitioner').oninput = e => setUserName(e.target.value);
   $('#userName').oninput = e => setUserName(e.target.value);
 
-  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#prefs').showModal(); };
+  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#showBuddha').checked = S.showBuddha !== false; $('#prefs').showModal(); };
   $('#auto').onchange = e => { S.auto = e.target.checked; save(); };
   $('#large').onchange = e => { S.large = e.target.checked; document.body.classList.toggle('large', S.large); save(); };
+  $('#showBuddha').onchange = e => { S.showBuddha = e.target.checked; $('#buddhaArea').hidden = !S.showBuddha; save(); };
+
+  const BUDDHA_IMGS = [
+    ['buddha-1.jpg', 'Đức Phật Thích Ca · Tịnh Độ Ánh Sen'],
+    ['buddha-2.jpg', 'Phật A Di Đà · Hào Quang Vàng Dịu'],
+    ['buddha-3.jpg', 'Quán Thế Âm Bồ Tát · Tịnh Bình Cam Lồ'],
+    ['buddha-4.jpg', 'Phật Dược Sư · Lưu Ly Thanh Tịnh'],
+    ['buddha-5.jpg', 'Tôn Tượng Ngọc Trắng · Thiền Định']
+  ];
+  function renderBuddha() {
+    $('#buddhaArea').hidden = S.showBuddha === false;
+    const cur = BUDDHA_IMGS.some(x => x[0] === S.buddhaImg) ? S.buddhaImg : 'buddha-1.jpg';
+    const item = BUDDHA_IMGS.find(x => x[0] === cur);
+    $('#buddhaImg').src = cur;
+    $('#buddhaImg').alt = item[1];
+    $('#buddhaImg').title = item[1];
+    $('#buddhaThumbs').innerHTML = BUDDHA_IMGS.map(([src, label]) =>
+      `<button type="button" class="${src === cur ? 'active' : ''}" data-src="${src}" title="${esc(label)}" aria-label="${esc(label)}"><img src="${src}" alt=""></button>`).join('');
+    $('#buddhaThumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
+      S.buddhaImg = b.dataset.src; save(); renderBuddha();
+    });
+  }
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
@@ -1015,7 +999,6 @@
       const [cfgRes, meRes] = await Promise.all([fetch('/api/auth/config'), fetch('/api/auth/me')]);
       if (cfgRes.ok && meRes.ok) {
         hasBackend = true;
-        if (!S.voice) { S.voice = 'neural:vi-VN-HoaiMyNeural'; loadVoices(); }
         const cfg = await cfgRes.json(), me = await meRes.json();
         googleClientId = cfg.googleClientId || '';
         if (me.user) {
@@ -1122,8 +1105,97 @@
     ensureGsi();
   };
 
+  /* ---------- Custom Dropdown (đẹp & mượt theo giao diện) ---------- */
+  const CHEV = '<svg class="ddChevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+  const ddList = [];
+  function closeAllDD(except) {
+    ddList.forEach(w => { if (w !== except) w.classList.remove('open'); });
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.ddWrap')) closeAllDD();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAllDD();
+  });
+  function enhanceSelect(sel, cls = '') {
+    if (!sel || sel.dataset.enhanced) return;
+    sel.dataset.enhanced = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'ddWrap' + (cls ? ' ' + cls : '');
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.hidden = true;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ddBtn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.innerHTML = `<span class="ddLbl"></span>${CHEV}`;
+    const menu = document.createElement('div');
+    menu.className = 'ddMenu';
+    menu.setAttribute('role', 'listbox');
+    wrap.append(btn, menu);
+    ddList.push(wrap);
+
+    const lbl = btn.querySelector('.ddLbl');
+    const sync = () => {
+      const opt = sel.options[sel.selectedIndex];
+      lbl.textContent = opt ? opt.textContent : '';
+      menu.querySelectorAll('.ddOpt').forEach(b => b.classList.toggle('active', b.dataset.val === sel.value));
+    };
+    const build = () => {
+      menu.innerHTML = '';
+      const addOpt = o => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'ddOpt'; b.dataset.val = o.value;
+        b.disabled = o.disabled;
+        b.innerHTML = `<span>${esc(o.textContent)}</span><span class="ddCheck">✓</span>`;
+        b.onclick = () => {
+          sel.value = o.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          closeAllDD();
+        };
+        menu.appendChild(b);
+      };
+      [...sel.children].forEach(ch => {
+        if (ch.tagName === 'OPTGROUP') {
+          const g = document.createElement('div'); g.className = 'ddGroup'; g.textContent = ch.label;
+          menu.appendChild(g);
+          [...ch.children].forEach(addOpt);
+        } else if (ch.tagName === 'OPTION') addOpt(ch);
+      });
+      sync();
+    };
+
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(sel, 'value', {
+      get() { return desc.get.call(this); },
+      set(v) { desc.set.call(this, v); sync(); }
+    });
+    new MutationObserver(build).observe(sel, { childList: true, subtree: true });
+    sel.addEventListener('change', sync);
+    btn.onclick = e => {
+      e.stopPropagation();
+      const willOpen = !wrap.classList.contains('open');
+      closeAllDD(wrap);
+      wrap.classList.toggle('open', willOpen);
+      if (willOpen) {
+        const act = menu.querySelector('.ddOpt.active');
+        if (act) act.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    build();
+  }
+
   /* ---------- Khởi tạo ---------- */
+  enhanceSelect($('#themeSelect'), 'pill right');
+  enhanceSelect($('#choose'), 'block');
+  enhanceSelect($('#rounds .goal'));
+  enhanceSelect($('#list'), 'full');
+  enhanceSelect($('#copies .goal'));
+  enhanceSelect($('#rate'));
   document.body.classList.toggle('large', S.large);
+  renderBuddha();
   $('#practitioner').value = S.userName || ''; $('#userName').value = S.userName || '';
   renderTheme(); renderBell(); renderChant(); renderFeatured(); renderBook(); initAuth();
 })();
