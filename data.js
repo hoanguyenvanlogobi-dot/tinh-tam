@@ -28,7 +28,11 @@ const CHANTS = [
   { id: 'duocsu-phat', name: 'Phật Dược Sư', text: 'Nam Mô Dược Sư Lưu Ly Quang Vương Phật',
     benefit: { title: 'Cầu an và tiêu trừ nghiệp chướng', text: 'Mười hai đại nguyện của Phật Dược Sư hướng đến chữa lành thân tâm chúng sinh. Hãy tiếp tục điều trị và chăm sóc y tế song song với việc tụng niệm.' } },
   { id: 'thichca', name: 'Phật Thích Ca', text: 'Nam Mô Bổn Sư Thích Ca Mâu Ni Phật',
-    benefit: { title: 'Tưởng niệm công đức Phật', text: 'Kinh Tăng Chi dạy pháp niệm Phật (Buddhānussati): khi tưởng nhớ các đức tính của Như Lai, tâm không bị tham, sân, si chi phối, trở nên ngay thẳng và an tịnh.' } }
+    benefit: { title: 'Tưởng niệm công đức Phật', text: 'Kinh Tăng Chi dạy pháp niệm Phật (Buddhānussati): khi tưởng nhớ các đức tính của Như Lai, tâm không bị tham, sân, si chi phối, trở nên ngay thẳng và an tịnh.' } },
+  { id: 'vangsan-h', name: 'Chú Vãng Sanh · Hán Việt', text: 'Nam mô a di đa bà dạ. Đa tha dà đa dạ. Đa điệt dạ tha. A di rị đô bà tỳ. A di rị đa, tất đam bà tỳ. A di rị đa, tỳ ca lan đế. A di rị đa, tỳ ca lan đa. Dà di nị, dà dà na. Chỉ đa ca lệ, ta bà ha.',
+    benefit: { title: 'Bạt Nhất Thiết Nghiệp Chướng · Vãng Sanh Tịnh Độ', text: 'Chú Vãng Sanh (tên đầy đủ là Bạt Nhất Thiết Nghiệp Chướng Căn Bản Đắc Sinh Tịnh Độ Đà-la-ni) thuộc truyền thống Tịnh Độ. Trì tụng với tâm chí thành hướng về Phật A Di Đà để tiêu trừ nghiệp chướng căn bản, tâm được an ổn và kết duyên vãng sinh Tịnh Độ.', quote: 'Nếu có thiện nam tử, thiện nữ nhân nào thọ trì chú này, thường được Phật A Di Đà hộ niệm, hiện tiền tâm an lạc, lâm chung được vãng sinh. — Nghi thức Tịnh Độ' } },
+  { id: 'vangsan-p', name: 'Chú Vãng Sanh · Phiên âm Phạn', text: 'Namo amitābhāya tathāgatāya tadyathā amṛtodbhave amṛta-siddhambhave amṛta-vikrānte amṛta-vikrānta gāmine gagana kīrtikare svāhā',
+    benefit: { title: 'Bạt Nhất Thiết Nghiệp Chướng · Vãng Sanh Tịnh Độ', text: 'Bản phiên âm Phạn ngữ (Sukhāvatīvyūha-dhāraṇī) của Chú Vãng Sanh. Trì tụng kết hợp với giữ giới, phát nguyện và niệm danh hiệu Phật A Di Đà.' } }
 ];
 
 const RESEARCH = 'Một tổng quan năm 2022 ghi nhận mức giảm lo âu và căng thẳng từ nhỏ đến vừa ở người thực hành thiền dùng câu niệm. Bằng chứng còn hạn chế; nghiên cứu không xác nhận hiệu quả riêng của từng chú hay của việc gõ trên web.';
@@ -63,7 +67,20 @@ const BOOKS = [
     'Hướng về khắp tất cả',
     'Đệ tử và chúng sinh',
     'Đều trọn thành Phật đạo'
-  ]}
+  ]},
+  { id: 'vangsan', name: 'Chú Vãng Sanh', sub: 'Tịnh Độ Thần Chú · 9 dòng',
+    explain: 'Chú Vãng Sanh (Bạt Nhất Thiết Nghiệp Chướng Căn Bản Đắc Sinh Tịnh Độ Đà-la-ni) do Ngài Cầu-na-bạt-đà-la dịch sang chữ Hán, thường được tụng trong các thời khóa Tịnh Độ và lễ cầu siêu.\n\nÝ nghĩa đại lược: Kính lễ Đức Vô Lượng Quang Như Lai (Nam mô a di đa bà dạ, đa tha dà đa dạ). Nguyện dòng nước cam lồ thanh tịnh sinh khởi (A di rị đô bà tỳ), thành tựu tự tại vô ngại (Tỳ ca lan đế, tỳ ca lan đa), công đức viên mãn lan tỏa khắp hư không (Dà dà na chỉ đa ca lệ ta bà ha).',
+    lines: [
+      'Nam mô a di đa bà dạ,',
+      'Đa tha dà đa dạ,',
+      'Đa điệt dạ tha.',
+      'A di rị đô bà tỳ,',
+      'A di rị đa, tất đam bà tỳ,',
+      'A di rị đa, tỳ ca lan đế,',
+      'A di rị đa, tỳ ca lan đa,',
+      'Dà di nị, dà dà na,',
+      'Chỉ đa ca lệ, ta bà ha.'
+    ]}
 ];
 
 const PRAYER = `Nguyện đem công đức lành hôm nay hồi hướng đến cha mẹ, thân quyến, những người còn hiện tiền và những người đã khuất.
