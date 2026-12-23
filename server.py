@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Static file server + /api/tts + Google Sign-In & SQLite cloud sync for Tĩnh Tâm."""
 import asyncio
+import hashlib
 import http.cookies
 import json
 import os
+import re
 import secrets
+import socket
 import sqlite3
 import threading
 import time
@@ -17,13 +20,14 @@ import edge_tts
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, 'tinhtam.db')
 CFG_PATH = os.path.join(BASE_DIR, 'server_config.json')
+TTS_CACHE_DIR = os.path.join(BASE_DIR, '.tts_cache')
+os.makedirs(TTS_CACHE_DIR, exist_ok=True)
 
 ALLOWED_VOICES = {
     'vi-VN-HoaiMyNeural',
-    'vi-VN-NamMinhNeural',
 }
 CACHE = {}
-MAX_CACHE = 64
+MAX_CACHE = 128
 TTS_LOCK = threading.Lock()
 DB_LOCK = threading.Lock()
 
@@ -82,14 +86,45 @@ def verify_google_token(id_token: str, expected_aud: str) -> dict:
     }
 
 
+SANSKRIT_MAP = str.maketrans({
+    'ā': 'a', 'Ā': 'A', 'ī': 'i', 'Ī': 'I', 'ū': 'u', 'Ū': 'U',
+    'ṛ': 'ri', 'Ṛ': 'Ri', 'ṝ': 'ri', 'Ṝ': 'Ri', 'ḷ': 'li', 'Ḷ': 'Li',
+    'ṃ': 'm', 'Ṃ': 'M', 'ṁ': 'm', 'Ṁ': 'M', 'ḥ': 'h', 'Ḥ': 'H',
+    'ṅ': 'ng', 'Ṅ': 'Ng', 'ñ': 'nh', 'Ñ': 'Nh', 'ṭ': 't', 'Ṭ': 'T',
+    'ḍ': 'd', 'Ḍ': 'D', 'ṇ': 'n', 'Ṇ': 'N', 'ś': 'sh', 'Ś': 'Sh',
+    'ṣ': 'sh', 'Ṣ': 'Sh', '…': ', ', '–': ' - ', '—': ' - ',
+})
+
+
+def prep_tts_text(text: str) -> str:
+    s = text.translate(SANSKRIT_MAP)
+    s = re.sub(r'\bv\.v\.?', 'vân vân', s, flags=re.I)
+    s = re.sub(r'^(\d+)\.\s*', r'Phần \1, ', s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    if s and s == s.upper() and any(c.isalpha() for c in s):
+        s = s.lower().capitalize()
+    if s and s[-1] not in '.!?,;:':
+        s += '.'
+    return s
+
+
 async def synthesize(text: str, voice: str, rate: str) -> bytes:
-    key = (voice, rate, text)
+    clean_text = prep_tts_text(text)
+    key = (voice, rate, clean_text)
     if key in CACHE:
         return CACHE[key]
+    h = hashlib.sha256(f'{voice}|{rate}|{clean_text}'.encode('utf-8')).hexdigest()[:24]
+    disk_path = os.path.join(TTS_CACHE_DIR, h + '.mp3')
+    if os.path.exists(disk_path):
+        with open(disk_path, 'rb') as f:
+            data = f.read()
+        if data:
+            CACHE[key] = data
+            return data
     last_err = None
-    for attempt in range(3):
+    for attempt in range(4):
         try:
-            comm = edge_tts.Communicate(text, voice, rate=rate)
+            comm = edge_tts.Communicate(clean_text, voice, rate=rate, connect_timeout=6, receive_timeout=8)
             chunks = []
             async for msg in comm.stream():
                 if msg['type'] == 'audio':
@@ -99,14 +134,24 @@ async def synthesize(text: str, voice: str, rate: str) -> bytes:
                 if len(CACHE) >= MAX_CACHE:
                     CACHE.pop(next(iter(CACHE)))
                 CACHE[key] = data
+                try:
+                    with open(disk_path, 'wb') as f:
+                        f.write(data)
+                except Exception:
+                    pass
                 return data
         except Exception as e:
             last_err = e
-            await asyncio.sleep(0.4 * (attempt + 1))
+            await asyncio.sleep(0.2)
     raise last_err or RuntimeError('Empty audio')
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        if self.path.split('?')[0].endswith(('.html', '.js', '.css', '/')):
+            self.send_header('Cache-Control', 'no-cache')
+        super().end_headers()
+
     def send_json(self, code: int, payload: dict, extra_headers=None):
         raw = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
@@ -261,8 +306,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if voice not in ALLOWED_VOICES:
             voice = 'vi-VN-HoaiMyNeural'
-        pct = max(-50, min(100, round((rate_f - 1.0) * 100)))
-        rate_str = f'{pct:+d}%'
+        rate_str = '+0%'
         try:
             with TTS_LOCK:
                 audio = asyncio.run(synthesize(text, voice, rate_str))
@@ -277,9 +321,18 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(audio)
 
 
+class DualStackServer(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+    allow_reuse_address = True
+
+    def server_bind(self):
+        self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+
+
 if __name__ == '__main__':
     os.chdir(BASE_DIR)
     port = int(os.environ.get('PORT', '8108'))
-    srv = ThreadingHTTPServer(('0.0.0.0', port), Handler)
+    srv = DualStackServer(('::', port), Handler)
     print(f'Serving Tĩnh Tâm on http://localhost:{port}/')
     srv.serve_forever()
