@@ -92,7 +92,7 @@
     $('#stopAll').hidden = true;
   }
   function splitSpeech(text, node) {
-    return (text.match(/.{1,150}(?:\s+|$)|\S{1,150}/gu) || []).map(t => ({ text: t.trim(), node })).filter(t => t.text);
+    return (text.match(/.{1,240}(?:\s+|$)|\S{1,240}/gu) || []).map(t => ({ text: t.trim(), node })).filter(t => t.text);
   }
   function fetchNeural(voiceId, rate, text) {
     const key = voiceId + '|' + rate + '|' + text;
@@ -102,6 +102,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ voice: voiceId, rate, text })
     }).then(r => {
+      if (r.status === 404) { const err = new Error('NO_BACKEND'); err.noBackend = true; throw err; }
       if (!r.ok) throw new Error('TTS HTTP ' + r.status);
       return r.blob();
     }).catch(err => { neuralCache.delete(key); throw err; });
@@ -127,14 +128,14 @@
       };
       audioEl.onerror = () => {
         if (token !== speechRun) return;
-        cancelAudio(); a.fallback = true; playChunk();
+        cancelAudio(); localSpeak(a, token, part);
       };
       await audioEl.play();
       if (token === speechRun && a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · ${label}`;
-    } catch {
+    } catch (e) {
       if (token !== speechRun) return;
-      a.fallback = true;
-      playChunk();
+      if (e && e.noBackend) a.fallback = true;
+      localSpeak(a, token, part);
     }
   }
   async function localSpeak(a, token, part) {
@@ -1014,6 +1015,7 @@
       const [cfgRes, meRes] = await Promise.all([fetch('/api/auth/config'), fetch('/api/auth/me')]);
       if (cfgRes.ok && meRes.ok) {
         hasBackend = true;
+        if (!S.voice) { S.voice = 'neural:vi-VN-HoaiMyNeural'; loadVoices(); }
         const cfg = await cfgRes.json(), me = await meRes.json();
         googleClientId = cfg.googleClientId || '';
         if (me.user) {
