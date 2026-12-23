@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -42,15 +42,22 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <span>Khách</span>
     </button>
-    <button id="theme" class="round" title="Giao diện ban đêm" aria-label="Giao diện ban đêm">
-      <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-    </button>
+    <select id="themeSelect" class="themeSel" title="Phong cách giao diện" aria-label="Phong cách giao diện">
+      <option value="day">Hồ sen (Ngày)</option>
+      <option value="dark">Đêm trăng (Tối)</option>
+      <option value="sandalwood">Gỗ trầm (Ấm)</option>
+      <option value="indigo">Lam ngọc (Đêm)</option>
+      <option value="gold">Hoàng Kim Thiền</option>
+      <option value="sakura">Hoa Đào Thiền</option>
+      <option value="jade">Bích Ngọc</option>
+      <option value="obsidian">Huyền Mực (Đen)</option>
+      <option value="crimson">Chu Sa Cổ Tự</option>
+    </select>
     <button id="bell" class="round" title="Bật tiếng chuông" aria-label="Bật tiếng chuông">
       <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path class="mute" d="M4 4l16 16" stroke="currentColor" stroke-width="1.7"/></svg>
     </button>
     <button id="openPrefs" class="round" title="Cài đặt" aria-label="Cài đặt">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
     </button>
   </div>
 </header>
@@ -58,6 +65,12 @@
 <main>
   <!-- TRÌ NIỆM -->
   <section id="practice" class="tab">
+    <div id="buddhaArea" class="buddhaArea">
+      <div id="buddhaFrame" class="buddhaFrame">
+        <img id="buddhaImg" src="buddha-1.jpg" alt="Tôn tượng Đức Phật thiền định" loading="eager">
+      </div>
+      <div id="buddhaThumbs" class="buddhaThumbs" aria-label="Chọn ảnh Phật"></div>
+    </div>
     <select id="choose" aria-label="Chọn danh hiệu hoặc câu chú"></select>
     <h1 id="phrase">A Di Đà Phật</h1>
     <a id="source" class="source" target="_blank" rel="noopener" hidden>Nguồn</a>
@@ -89,7 +102,6 @@
 
     <div id="chantTools" class="row">
       <button id="listenChant" class="ghost">Nghe câu niệm</button>
-      <select id="chantVoice" aria-label="Chọn giọng đọc"></select>
       <button id="dedicateChant" class="ghost">Hồi hướng</button>
     </div>
 
@@ -290,8 +302,8 @@
     </label>
     <label class="check"><input type="checkbox" id="auto"> Tự ghi nhận khi gõ đúng câu niệm</label>
     <label class="check"><input type="checkbox" id="large"> Chữ lớn khi chép kinh</label>
+    <label class="check"><input type="checkbox" id="showBuddha"> Hiện ảnh Phật tôn kính</label>
     <p class="fine">Tiến độ và nội dung chỉ lưu trong trình duyệt trên thiết bị này. Xóa dữ liệu trang sẽ xóa cả nhật ký.</p>
-    <p class="fine">Giọng dự phòng eSpeak NG · <a href="speech/license.txt" target="_blank" rel="noopener">GPL 3.0</a> · <a href="speech/build.txt" target="_blank" rel="noopener">Mã nguồn</a></p>
     <div class="row end"><button class="primary">Xong</button></div>
   </form>
 </dialog>
@@ -347,9 +359,9 @@
       <option value=".7">0.7×</option><option value=".85">0.85×</option><option value="1" selected>1×</option>
       <option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option>
     </select>
-    <select id="voice" aria-label="Giọng đọc"><option value="">Tiếng Việt · tự chọn</option></select>
+    <span class="fine">Giọng đọc: Hoài My</span>
   </div>
-  <p id="voiceInfo" class="fine">Giọng máy có thể đọc chưa chuẩn âm Phạn và Pāli.</p>
+  <p id="voiceInfo" class="fine">Đọc trọn bài bằng giọng Hoài My.</p>
   <article id="pages">
     <p id="series" class="fine"></p>
     <h2 id="readingTitle"></h2>
@@ -370,7 +382,7 @@
 <script src="data.js"></script>
 <script src="sutras.js"></script>
 <script src="phapcu.js"></script>
-<script src="lake.js"></script>
-<script src="app.js"></script>
+<script src="lake.js?v=9"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
