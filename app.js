@@ -181,6 +181,7 @@
     document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== id);
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     if (id === 'prayers') renderVanKhan();
+    if (id === 'pureland') renderTinhDo();
     if (id === 'merit') renderMerit();
     if (id === 'journal') renderJournal();
   }
@@ -675,6 +676,39 @@
     });
   };
   $('#vkModal').addEventListener('close', stopSpeak);
+
+  /* ---------- Tịnh Độ & Hộ niệm ---------- */
+  let tdCat = 'all';
+  function renderTinhDo() {
+    const rows = (typeof TINH_DO_DOCS !== 'undefined' ? TINH_DO_DOCS : []).filter(d => tdCat === 'all' || d.cat === tdCat);
+    $('#tdList').innerHTML = rows.map(d =>
+      `<button type="button" class="vkCard" data-td="${d.id}"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></button>`).join('');
+    $('#tdList').querySelectorAll('[data-td]').forEach(b => b.onclick = () => {
+      const item = TINH_DO_DOCS.find(x => x.id === b.dataset.td);
+      if (!item) return;
+      stopSpeak();
+      curVK = {
+        title: item.title,
+        lines: item.sections.flatMap(s => [s.h, ...s.p.split('\n')])
+      };
+      $('#vkWhen').textContent = 'Tài liệu tham khảo · Pháp môn Tịnh Độ';
+      $('#vkTitle').textContent = item.title;
+      $('#vkOfferings').textContent = item.sub;
+      $('#vkBody').innerHTML = item.sections.map(s =>
+        `<h3>${esc(s.h)}</h3>` + s.p.split('\n').map(l => `<p>${esc(l)}</p>`).join('')
+      ).join('');
+      $('#vkPages').style.fontSize = S.font + 'px';
+      $('#vkPages').scrollTop = 0;
+      $('#vkAudioInfo').textContent = '';
+      $('#vkCopy').textContent = 'Sao chép';
+      $('#vkModal').showModal();
+    });
+  }
+  $('#tdCats').querySelectorAll('.vkCat').forEach(b => b.onclick = () => {
+    tdCat = b.dataset.cat;
+    $('#tdCats').querySelectorAll('.vkCat').forEach(x => x.classList.toggle('active', x === b));
+    renderTinhDo();
+  });
 
   /* ---------- Công đức, điểm danh & chứng nhận ---------- */
   const CERT_STEP = 10800;
