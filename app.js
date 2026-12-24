@@ -710,6 +710,34 @@
     $('#tdCats').querySelectorAll('.vkCat').forEach(x => x.classList.toggle('active', x === b));
     renderTinhDo();
   });
+  function renderHNLookup() {
+    const p = HN_PROVINCES.find(x => x.id === $('#hnProv').value) || HN_PROVINCES[0];
+    const dist = $('#hnDist').value || p.districts[0] || '';
+    const offices = p.offices.length ? p.offices : [HN_FALLBACK[p.region]];
+    const qHN = encodeURIComponent(`Ban hộ niệm ${dist} ${p.name}`);
+    const qPagoda = encodeURIComponent(`Chùa ${dist} ${p.name}`);
+    $('#hnResult').innerHTML = offices.map(o =>
+      `<div class="hnRow"><div><b>${esc(o.title)}</b><small>${esc(o.addr)} · ${esc(o.phone)}</small></div>` +
+      `<div class="hnActions"><a class="primary small" href="tel:${esc(o.phone.replace(/\s+/g, ''))}">Gọi</a></div></div>`
+    ).join('') +
+    `<div class="row" style="justify-content:flex-start;margin-top:4px">` +
+      `<a class="ghost small" href="https://www.google.com/search?q=${qHN}" target="_blank" rel="noopener">Tìm Ban Hộ Niệm tại ${esc(dist)}, ${esc(p.name)}</a>` +
+      `<a class="ghost small" href="https://www.google.com/maps/search/${qPagoda}" target="_blank" rel="noopener">Tìm Chùa gần ${esc(dist)}, ${esc(p.name)}</a>` +
+    `</div>`;
+    if (document.activeElement !== $('#hnArea')) $('#hnArea').value = (dist ? dist + ', ' : '') + p.name;
+  }
+  function fillHNDistricts(provId) {
+    const p = HN_PROVINCES.find(x => x.id === provId) || HN_PROVINCES[0];
+    $('#hnDist').innerHTML = p.districts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
+    $('#hnDist').value = p.districts[0] || '';
+    renderHNLookup();
+  }
+  function initHNLookup() {
+    $('#hnProv').innerHTML = HN_PROVINCES.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    $('#hnProv').onchange = () => fillHNDistricts($('#hnProv').value);
+    $('#hnDist').onchange = renderHNLookup;
+    fillHNDistricts(HN_PROVINCES[0].id);
+  }
   function renderHN() {
     const list = S.hnContacts || [];
     $('#hnList').innerHTML = list.length ? list.map((c, i) =>
@@ -1306,6 +1334,9 @@
   enhanceSelect($('#list'), 'full');
   enhanceSelect($('#copies .goal'));
   enhanceSelect($('#rate'));
+  enhanceSelect($('#hnProv'), 'full');
+  enhanceSelect($('#hnDist'), 'full');
+  initHNLookup();
   document.body.classList.toggle('large', S.large);
   renderBuddha();
   $('#practitioner').value = S.userName || ''; $('#userName').value = S.userName || '';
