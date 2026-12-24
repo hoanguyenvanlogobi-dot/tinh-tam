@@ -180,6 +180,7 @@
     stopSpeak(); resetListen();
     document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== id);
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    if (id === 'prayers') renderVanKhan();
     if (id === 'merit') renderMerit();
     if (id === 'journal') renderJournal();
   }
@@ -617,6 +618,64 @@
   }
   $('#stopAll').onclick = () => { stopSpeak(); endRead(); };
   reading.addEventListener('close', () => { stopSpeak(); endRead(); });
+
+  /* ---------- Văn khấn ---------- */
+  let vkCat = 'all', curVK = null;
+  function vkTextLines(item) {
+    const who = S.userName || '……………';
+    return item.lines.map(l => l.replace(/\{NAME\}/g, who));
+  }
+  function renderVanKhan() {
+    const q = fold(($('#vkSearch').value || '').trim().toLowerCase());
+    const rows = (typeof VAN_KHAN !== 'undefined' ? VAN_KHAN : []).filter(v =>
+      (vkCat === 'all' || v.cat === vkCat) &&
+      (!q || fold((v.title + ' ' + v.when).toLowerCase()).includes(q))
+    );
+    $('#vkList').innerHTML = rows.length ? rows.map(v =>
+      `<button type="button" class="vkCard" data-vk="${v.id}"><b>${esc(v.title)}</b><small>${esc(v.when)}</small></button>`).join('')
+      : '<p class="hint">Chưa tìm thấy bài văn khấn phù hợp.</p>';
+    $('#vkList').querySelectorAll('[data-vk]').forEach(b => b.onclick = () => {
+      const item = VAN_KHAN.find(x => x.id === b.dataset.vk);
+      if (item) openVK(item);
+    });
+  }
+  function openVK(item) {
+    stopSpeak();
+    curVK = item;
+    $('#vkWhen').textContent = item.when;
+    $('#vkTitle').textContent = item.title;
+    $('#vkOfferings').textContent = 'Lễ vật gợi ý: ' + item.offerings;
+    $('#vkBody').innerHTML = vkTextLines(item).map(l => `<p>${esc(l)}</p>`).join('');
+    $('#vkPages').style.fontSize = S.font + 'px';
+    $('#vkPages').scrollTop = 0;
+    $('#vkAudioInfo').textContent = '';
+    $('#vkCopy').textContent = 'Sao chép';
+    $('#vkModal').showModal();
+  }
+  $('#vkCats').querySelectorAll('.vkCat').forEach(b => b.onclick = () => {
+    vkCat = b.dataset.cat;
+    $('#vkCats').querySelectorAll('.vkCat').forEach(x => x.classList.toggle('active', x === b));
+    renderVanKhan();
+  });
+  $('#vkSearch').oninput = renderVanKhan;
+  $('#vkSmaller').onclick = () => { S.font = Math.max(16, S.font - 2); $('#vkPages').style.fontSize = S.font + 'px'; save(); };
+  $('#vkBigger').onclick = () => { S.font = Math.min(36, S.font + 2); $('#vkPages').style.fontSize = S.font + 'px'; save(); };
+  $('#vkCopy').onclick = async () => {
+    if (!curVK) return;
+    const txt = curVK.title + '\n\n' + vkTextLines(curVK).join('\n');
+    try {
+      await navigator.clipboard.writeText(txt);
+      $('#vkCopy').textContent = '✓ Đã sao chép';
+      setTimeout(() => { if ($('#vkModal').open) $('#vkCopy').textContent = 'Sao chép'; }, 1800);
+    } catch {}
+  };
+  $('#vkSpeak').onclick = () => {
+    const ps = [...$('#vkBody').children];
+    startSpeech($('#vkSpeak'), $('#vkAudioInfo'), groupSpeech(ps), () => {
+      $('#vkBody').querySelectorAll('.speaking').forEach(p => p.classList.remove('speaking'));
+    });
+  };
+  $('#vkModal').addEventListener('close', stopSpeak);
 
   /* ---------- Công đức, điểm danh & chứng nhận ---------- */
   const CERT_STEP = 10800;
