@@ -713,13 +713,27 @@
   function renderHNLookup() {
     const p = HN_PROVINCES.find(x => x.id === $('#hnProv').value) || HN_PROVINCES[0];
     const dist = $('#hnDist').value || p.districts[0] || '';
+    const pid = p.parent || p.id;
+    const distKey = dist.replace(/^(TP\.|Quận|Thị xã|Phường|Xã)\s+/i, '').toLowerCase();
+    const list = (typeof BHN_LIST !== 'undefined' ? BHN_LIST : []).filter(x => x.p === pid);
+    list.sort((a, b) => {
+      const am = distKey && (a.a + ' ' + a.n).toLowerCase().includes(distKey) ? 0 : 1;
+      const bm = distKey && (b.a + ' ' + b.n).toLowerCase().includes(distKey) ? 0 : 1;
+      return am - bm;
+    });
+    const bhnHtml = list.map(b => {
+      const tel = b.t.replace(/[^0-9+]/g, '');
+      return `<div class="hnRow"><div><b>${esc(b.n)}</b><small>${esc(b.l)} · ${esc(b.a)} · ${esc(b.t)}</small></div>` +
+        `<div class="hnActions"><a class="primary small" href="tel:${esc(tel)}">Gọi</a></div></div>`;
+    }).join('');
     const offices = p.offices.length ? p.offices : [HN_FALLBACK[p.region]];
+    const officeHtml = offices.map(o =>
+      `<div class="hnRow"><div><b>${esc(o.title)}</b><small>${esc(o.addr)} · ${esc(o.phone)}</small></div>` +
+      `<div class="hnActions"><a class="ghost small" href="tel:${esc(o.phone.replace(/\s+/g, ''))}">Gọi</a></div></div>`
+    ).join('');
     const qHN = encodeURIComponent(`Ban hộ niệm ${dist} ${p.name}`);
     const qPagoda = encodeURIComponent(`Chùa ${dist} ${p.name}`);
-    $('#hnResult').innerHTML = offices.map(o =>
-      `<div class="hnRow"><div><b>${esc(o.title)}</b><small>${esc(o.addr)} · ${esc(o.phone)}</small></div>` +
-      `<div class="hnActions"><a class="primary small" href="tel:${esc(o.phone.replace(/\s+/g, ''))}">Gọi</a></div></div>`
-    ).join('') +
+    $('#hnResult').innerHTML = bhnHtml + officeHtml +
     `<div class="row" style="justify-content:flex-start;margin-top:4px">` +
       `<a class="ghost small" href="https://www.google.com/search?q=${qHN}" target="_blank" rel="noopener">Tìm Ban Hộ Niệm tại ${esc(dist)}, ${esc(p.name)}</a>` +
       `<a class="ghost small" href="https://www.google.com/maps/search/${qPagoda}" target="_blank" rel="noopener">Tìm Chùa gần ${esc(dist)}, ${esc(p.name)}</a>` +
