@@ -952,7 +952,7 @@
   $('#practitioner').oninput = e => setUserName(e.target.value);
   $('#userName').oninput = e => setUserName(e.target.value);
 
-  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#showBuddha').checked = S.showBuddha !== false; $('#prefs').showModal(); };
+  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#showBuddha').checked = S.showBuddha !== false; $('#prefs').showModal(); $('#userName').blur(); $('#prefs .primary').focus(); };
   $('#auto').onchange = e => { S.auto = e.target.checked; save(); };
   $('#large').onchange = e => { S.large = e.target.checked; document.body.classList.toggle('large', S.large); save(); };
   $('#showBuddha').onchange = e => { S.showBuddha = e.target.checked; $('#buddhaArea').hidden = !S.showBuddha; save(); };
