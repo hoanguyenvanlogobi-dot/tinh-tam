@@ -6,7 +6,7 @@
 <title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -183,6 +183,27 @@
       <button type="button" class="vkCat" data-cat="sau">Sau khi mất &amp; 49 ngày</button>
     </div>
     <div id="tdList" class="vkList"></div>
+
+    <div class="cardBox hnBox" id="hnBox">
+      <h3>Liên hệ Ban Hộ Niệm &amp; Chùa địa phương</h3>
+      <ul class="hnGuide">
+        <li><strong>Thỉnh mời sớm:</strong> Nên liên hệ khi người bệnh còn tỉnh táo để các vị đến khai thị, giúp người bệnh phát khởi lòng tin và buông xả.</li>
+        <li><strong>Liên hệ chính thống:</strong> Ưu tiên gọi trực tiếp ngôi <strong>chùa gia đình thường lui tới</strong> hoặc <strong>Ban Trị sự Giáo hội Phật giáo</strong> tại quận/huyện/tỉnh đang cư trú.</li>
+        <li><strong>Nguyên tắc tự nguyện, miễn phí:</strong> Ban Hộ niệm chân chính trợ niệm vì lòng từ bi, <em>tuyệt đối không nhận tiền bạc, phong bì hay thù lao</em>; gia đình chỉ cần chuẩn bị nước uống đơn giản và giữ không gian thanh tịnh.</li>
+      </ul>
+      <div class="row" style="justify-content:flex-start;margin:10px 0 14px">
+        <a class="ghost small" href="https://phatgiao.org.vn/?s=ban+ho+niem" target="_blank" rel="noopener">Tra cứu Ban Hộ Niệm · Phatgiao.org.vn</a>
+        <a class="ghost small" href="https://giacngo.vn/?s=ban+ho+niem" target="_blank" rel="noopener">Cổng Giác Ngộ Online</a>
+      </div>
+      <h4 class="hnSub">Sổ liên hệ Ban Hộ Niệm / Chùa của gia đình (lưu sẵn tại máy)</h4>
+      <form id="hnForm" class="hnForm" autocomplete="off">
+        <input id="hnName" class="entry" maxlength="80" placeholder="Tên Ban Hộ Niệm / Chùa / Sư thầy…" required>
+        <input id="hnPhone" class="entry" maxlength="30" placeholder="Số điện thoại…" required>
+        <input id="hnArea" class="entry" maxlength="80" placeholder="Khu vực / Ghi chú (không bắt buộc)…">
+        <button class="primary small">Lưu liên hệ</button>
+      </form>
+      <div id="hnList" class="hnList"></div>
+    </div>
   </section>
 
   <!-- CÔNG ĐỨC & CHỨNG NHẬN -->
@@ -433,6 +454,6 @@
 <script src="vankhan.js"></script>
 <script src="tinhdo.js"></script>
 <script src="lake.js?v=9"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
