@@ -129,7 +129,7 @@ h2 { font-size: 32px; margin: 0 0 14px; }
 form#chant { display: flex; gap: 8px; margin-top: 12px; }
 .entry {
   width: 100%; border: 1px solid #b5c5b9; background: #fffffff5;
-  border-radius: 14px; padding: 12px 16px; outline: none;
+  border-radius: 14px; padding: 12px 16px; outline: none; font-size: 16px;
 }
 .entry:focus { border-color: #488774; box-shadow: 0 0 0 4px #43826a15; }
 textarea.entry { resize: vertical; }
