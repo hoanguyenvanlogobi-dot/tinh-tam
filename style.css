@@ -539,7 +539,7 @@ body.dark .buddhaFrame { background: linear-gradient(135deg, #9c7c41, #4a3d24); 
 .hnSub { font: 16px Georgia, serif; margin: 12px 0 8px; }
 .hnForm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .hnForm button { justify-self: start; }
-.hnList { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.hnList, .hnPreset { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .hnRow {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding: 10px 12px; border-radius: 12px; background: #f5f6eb; border: 1px solid #d1ded7;
