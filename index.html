@@ -6,7 +6,7 @@
 <title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -36,6 +36,7 @@
   <nav>
     <button data-tab="practice" class="active">Trì niệm</button>
     <button data-tab="books">Đọc &amp; chép</button>
+    <button data-tab="prayers">Văn khấn</button>
     <button data-tab="merit">Công đức</button>
     <button data-tab="journal">Nhật ký</button>
   </nav>
@@ -156,6 +157,19 @@
       </form>
       <button id="advance" class="primary wide" hidden></button>
     </div>
+  </section>
+
+  <!-- VĂN KHẤN -->
+  <section id="prayers" class="tab" hidden>
+    <h2>Văn khấn Rằm, Mùng 1 &amp; Lễ Tết</h2>
+    <div id="vkCats" class="vkCats">
+      <button type="button" class="vkCat active" data-cat="all">Tất cả</button>
+      <button type="button" class="vkCat" data-cat="ram">Rằm &amp; Mùng 1</button>
+      <button type="button" class="vkCat" data-cat="le">Lễ Phật &amp; Rằm lớn</button>
+      <button type="button" class="vkCat" data-cat="tet">Tết &amp; Gia tiên</button>
+    </div>
+    <input id="vkSearch" class="entry" placeholder="Tìm bài văn khấn (vd: rằm, vu lan, giao thừa)…">
+    <div id="vkList" class="vkList"></div>
   </section>
 
   <!-- CÔNG ĐỨC & CHỨNG NHẬN -->
@@ -381,10 +395,30 @@
   </div>
 </dialog>
 
+<!-- Đọc văn khấn -->
+<dialog id="vkModal">
+  <div class="readerBar">
+    <button class="ghost small" data-close>‹ Quay lại</button>
+    <span class="spacer"></span>
+    <button id="vkSmaller" class="ghost small">A−</button>
+    <button id="vkBigger" class="ghost small">A+</button>
+    <button id="vkSpeak" class="ghost small">Nghe đọc</button>
+    <button id="vkCopy" class="primary small">Sao chép</button>
+  </div>
+  <p id="vkAudioInfo" class="fine" style="padding:4px 16px;margin:4px 0"></p>
+  <article id="vkPages">
+    <p id="vkWhen" class="fine"></p>
+    <h2 id="vkTitle"></h2>
+    <p id="vkOfferings" class="vkOffer"></p>
+    <div id="vkBody"></div>
+  </article>
+</dialog>
+
 <script src="data.js"></script>
 <script src="sutras.js"></script>
 <script src="phapcu.js"></script>
+<script src="vankhan.js"></script>
 <script src="lake.js?v=9"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
