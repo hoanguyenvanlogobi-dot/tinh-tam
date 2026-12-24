@@ -1314,6 +1314,69 @@
     build();
   }
 
+  /* ---------- Lịch âm, Lời Phật dạy mỗi ngày & PWA ---------- */
+  let deferredInstall = null;
+  function renderLunarBar() {
+    const bar = $('#lunarBar');
+    if (!bar || typeof LUNAR === 'undefined') return;
+    const info = LUNAR.getLunarSummary(new Date());
+    const sub = info.event ? info.event.label : info.nextLabel;
+    const hasVk = info.event && info.event.vk && typeof VAN_KHAN !== 'undefined' && VAN_KHAN.some(v => v.id === info.event.vk);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    bar.innerHTML =
+      `<div><b>🌙 ${esc(info.dateText)}</b>` +
+      (sub ? `<small>${esc(sub)}</small>` : '') + `</div>` +
+      `<div class="lunarActs">` +
+      (hasVk ? `<button type="button" class="ghost small" id="lunarVkBtn">Mở bài cúng</button>` : '') +
+      (deferredInstall && !isStandalone ? `<button type="button" class="primary small" id="installAppBtn">Cài App</button>` : '') +
+      `</div>`;
+    if (hasVk) $('#lunarVkBtn').onclick = () => {
+      const item = VAN_KHAN.find(v => v.id === info.event.vk);
+      if (item) openVK(item);
+    };
+    if ($('#installAppBtn')) $('#installAppBtn').onclick = async () => {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      try { await deferredInstall.userChoice; } catch {}
+      deferredInstall = null;
+      renderLunarBar();
+    };
+  }
+  function renderDailyDharma() {
+    const box = $('#dailyDharma');
+    if (!box || typeof LUNAR === 'undefined') return;
+    const d = LUNAR.getDailyDharma(new Date());
+    box.innerHTML =
+      `<div class="dharmaHead"><h3>Lời Phật dạy hôm nay</h3><span class="fine">${esc(d.s)}</span></div>` +
+      `<blockquote class="dharmaQuote">${esc(d.q)}</blockquote>` +
+      `<p class="dharmaMeaning">${esc(d.m)}</p>` +
+      `<div class="dharmaFoot"><span id="dharmaAudioInfo" class="fine"></span>` +
+      `<div class="row" style="margin:0"><button type="button" class="ghost small" id="dharmaSpeak">Nghe đọc</button>` +
+      `<button type="button" class="ghost small" id="dharmaOpen">Đọc phẩm kinh</button></div></div>`;
+    $('#dharmaSpeak').onclick = () => {
+      const parts = [d.q.replace(/\n+/g, ', '), d.m].flatMap(t => splitSpeech(t));
+      startSpeech($('#dharmaSpeak'), $('#dharmaAudioInfo'), parts);
+    };
+    $('#dharmaOpen').onclick = () => {
+      const item = partBook('phapcu', d.p || 0);
+      if (item) openReading(item.id);
+    };
+  }
+  function initPWA() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstall = e;
+      renderLunarBar();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstall = null;
+      renderLunarBar();
+    });
+  }
+
   /* ---------- Khởi tạo ---------- */
   enhanceSelect($('#themeSelect'), 'pill right');
   enhanceSelect($('#choose'), 'block');
@@ -1324,6 +1387,9 @@
   enhanceSelect($('#hnProv'), 'full');
   enhanceSelect($('#hnDist'), 'full');
   initHNLookup();
+  renderLunarBar();
+  renderDailyDharma();
+  initPWA();
   document.body.classList.toggle('large', S.large);
   renderBuddha();
   $('#practitioner').value = S.userName || ''; $('#userName').value = S.userName || '';
