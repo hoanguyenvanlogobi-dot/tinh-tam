@@ -6,7 +6,7 @@
 <title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -191,16 +191,11 @@
         <li><strong>Liên hệ chính thống:</strong> Ưu tiên gọi trực tiếp ngôi <strong>chùa gia đình thường lui tới</strong> hoặc <strong>Ban Trị sự Giáo hội Phật giáo</strong> tại quận/huyện/tỉnh đang cư trú.</li>
         <li><strong>Nguyên tắc tự nguyện, miễn phí:</strong> Ban Hộ niệm chân chính trợ niệm vì lòng từ bi, <em>tuyệt đối không nhận tiền bạc, phong bì hay thù lao</em>; gia đình chỉ cần chuẩn bị nước uống đơn giản và giữ không gian thanh tịnh.</li>
       </ul>
-      <div class="hnPreset">
-        <div class="hnRow">
-          <div><b>Miền Bắc · VP1 TW Giáo hội Phật giáo VN</b><small>Chùa Quán Sứ, 73 Quán Sứ, Hà Nội · (024) 3942 2427</small></div>
-          <div class="hnActions"><a class="primary small" href="tel:02439422427">Gọi</a></div>
-        </div>
-        <div class="hnRow">
-          <div><b>Miền Nam · VP2 TW Giáo hội Phật giáo VN</b><small>Thiền viện Quảng Đức, 294 Nam Kỳ Khởi Nghĩa, Q.3, TP.HCM · (028) 3848 3080</small></div>
-          <div class="hnActions"><a class="primary small" href="tel:02838483080">Gọi</a></div>
-        </div>
+      <div class="hnLookup">
+        <select id="hnProv" aria-label="Chọn Tỉnh hoặc Thành phố"></select>
+        <select id="hnDist" aria-label="Chọn Quận hoặc Huyện"></select>
       </div>
+      <div id="hnResult" class="hnPreset"></div>
       <div class="row" style="justify-content:flex-start;margin:10px 0 14px">
         <a class="ghost small" href="https://phatgiao.org.vn/?s=ban+ho+niem+mien+bac" target="_blank" rel="noopener">Ban Hộ Niệm Miền Bắc</a>
         <a class="ghost small" href="https://phatgiao.org.vn/?s=ban+ho+niem+mien+trung" target="_blank" rel="noopener">Ban Hộ Niệm Miền Trung</a>
@@ -466,6 +461,6 @@
 <script src="vankhan.js"></script>
 <script src="tinhdo.js"></script>
 <script src="lake.js?v=9"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
