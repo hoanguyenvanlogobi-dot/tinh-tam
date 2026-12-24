@@ -533,6 +533,23 @@ body.dark .buddhaFrame { background: linear-gradient(135deg, #9c7c41, #4a3d24); 
 #vkPages p { margin: 0 0 10px; padding: 2px 6px; border-radius: 6px; transition: background .3s; }
 #vkPages p.speaking { background: #f4e6b6; }
 #vkBody h3 { font: 19px Georgia, serif; margin: 16px 0 6px; color: inherit; }
+.hnBox { margin-top: 20px; }
+.hnGuide { margin: 8px 0; padding-left: 18px; color: #4b665d; font-size: 14px; line-height: 1.6; }
+.hnGuide li { margin-bottom: 6px; }
+.hnSub { font: 16px Georgia, serif; margin: 12px 0 8px; }
+.hnForm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.hnForm button { justify-self: start; }
+.hnList { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.hnRow {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 12px; background: #f5f6eb; border: 1px solid #d1ded7;
+}
+.hnRow div { display: flex; flex-direction: column; gap: 2px; }
+.hnRow small { color: #637970; font-size: 13px; }
+.hnRow .hnActions { display: flex; flex-direction: row; gap: 6px; align-items: center; }
+body.dark .hnGuide, body.dark .hnRow small { color: #9eb5ab; }
+body.dark .hnRow { background: #101d19; border-color: #2b473e; }
+@media (max-width: 600px) { .hnForm { grid-template-columns: 1fr; } }
 #vkWhen { font-family: system-ui, sans-serif; font-size: 13px; margin: 0 0 4px; }
 .vkOffer {
   font: 14px/1.5 system-ui, sans-serif; padding: 10px 14px; border-radius: 10px;
