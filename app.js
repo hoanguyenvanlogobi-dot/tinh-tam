@@ -5,7 +5,7 @@
     chant: 'adida', counts: {}, goals: {}, plain: false, plainCopy: false,
     auto: true, large: false, bell: false, dark: false, voice: 'neural:vi-VN-HoaiMyNeural', rate: '1',
     journal: [], custom: [], book: null, progress: {}, copies: {}, pos: {}, prayer: PRAYER, font: 22,
-    points: 0, checkins: [], daily: {}, dailyReward: {}, certs: [], userName: '', unlocked: ['voluongtho'], keys: 0, keyedWorks: [], loginKeyUsers: [], showBuddha: true, buddhaImg: 'buddha-1.jpg'
+    points: 0, checkins: [], daily: {}, dailyReward: {}, certs: [], userName: '', unlocked: ['voluongtho'], keys: 0, keyedWorks: [], loginKeyUsers: [], showBuddha: true, buddhaImg: 'buddha-1.jpg', hnContacts: []
   }, JSON.parse(localStorage.getItem(KEY) || '{}'));
   let currentUser = null, syncTimer = null;
   const save = () => {
@@ -680,6 +680,7 @@
   /* ---------- Tịnh Độ & Hộ niệm ---------- */
   let tdCat = 'all';
   function renderTinhDo() {
+    renderHN();
     const rows = (typeof TINH_DO_DOCS !== 'undefined' ? TINH_DO_DOCS : []).filter(d => tdCat === 'all' || d.cat === tdCat);
     $('#tdList').innerHTML = rows.map(d =>
       `<button type="button" class="vkCard" data-td="${d.id}"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></button>`).join('');
@@ -709,6 +710,25 @@
     $('#tdCats').querySelectorAll('.vkCat').forEach(x => x.classList.toggle('active', x === b));
     renderTinhDo();
   });
+  function renderHN() {
+    const list = S.hnContacts || [];
+    $('#hnList').innerHTML = list.length ? list.map((c, i) =>
+      `<div class="hnRow"><div><b>${esc(c.name)}</b><small>${esc(c.phone)}${c.area ? ' · ' + esc(c.area) : ''}</small></div>` +
+      `<div class="hnActions"><a class="primary small" href="tel:${esc(c.phone.replace(/\s+/g, ''))}">Gọi</a>` +
+      `<button type="button" class="ghost small danger" data-delhn="${i}">Xóa</button></div></div>`).join('')
+      : '<p class="fine">Chưa có liên hệ nào được lưu. Bạn có thể lưu sẵn số điện thoại chùa hoặc Ban Hộ Niệm gần nhà để tiện liên hệ khi cần.</p>';
+    $('#hnList').querySelectorAll('[data-delhn]').forEach(b => b.onclick = () => {
+      S.hnContacts.splice(+b.dataset.delhn, 1); save(); renderHN();
+    });
+  }
+  $('#hnForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#hnName').value.trim(), phone = $('#hnPhone').value.trim(), area = $('#hnArea').value.trim();
+    if (!name || !phone) return;
+    S.hnContacts = S.hnContacts || [];
+    S.hnContacts.unshift({ name, phone, area });
+    save(); $('#hnForm').reset(); renderHN();
+  };
 
   /* ---------- Công đức, điểm danh & chứng nhận ---------- */
   const CERT_STEP = 10800;
