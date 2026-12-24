@@ -622,8 +622,7 @@
   /* ---------- Văn khấn ---------- */
   let vkCat = 'all', curVK = null;
   function vkTextLines(item) {
-    const who = S.userName || '……………';
-    return item.lines.map(l => l.replace(/\{NAME\}/g, who));
+    return item.lines.map(l => l.replace(/\{NAME\}/g, '…'));
   }
   function renderVanKhan() {
     const q = fold(($('#vkSearch').value || '').trim().toLowerCase());
