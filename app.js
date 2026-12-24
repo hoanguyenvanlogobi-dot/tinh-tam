@@ -952,16 +952,25 @@
   $('#practitioner').oninput = e => setUserName(e.target.value);
   $('#userName').oninput = e => setUserName(e.target.value);
 
+  const APP_ICONS = [
+    { id: '1', src: 'icon-1.png', label: 'Ảnh Phật 1' },
+    { id: '2', src: 'icon-2.png', label: 'Ảnh Phật 2' },
+    { id: '3', src: 'icon-3.png', label: 'Ảnh Phật 3' },
+    { id: '4', src: 'icon-4.png', label: 'Ảnh Phật 4' },
+    { id: '5', src: 'icon-5.png', label: 'Ảnh Phật 5' },
+    { id: 'lotus', src: 'icon-lotus.png', label: 'Hoa sen' }
+  ];
   function applyAppIcon(idx) {
-    const n = [1, 2, 3, 4, 5].includes(+idx) ? +idx : 1;
+    const key = String(idx || '1');
+    const chosen = APP_ICONS.find(x => x.id === key) || APP_ICONS[0];
     const apple = document.querySelector('link[rel="apple-touch-icon"]');
-    if (apple) apple.href = `icon-${n}.png`;
+    if (apple) apple.href = chosen.src;
     if ($('#appIconThumbs')) {
-      $('#appIconThumbs').innerHTML = [1, 2, 3, 4, 5].map(i =>
-        `<button type="button" class="${i === n ? 'active' : ''}" data-appicon="${i}" aria-label="Biểu tượng ${i}"><img src="icon-${i}.png" alt="Icon ${i}"></button>`
+      $('#appIconThumbs').innerHTML = APP_ICONS.map(ic =>
+        `<button type="button" class="${ic.id === chosen.id ? 'active' : ''}" data-appicon="${ic.id}" title="${ic.label}" aria-label="${ic.label}"><img src="${ic.src}" alt="${ic.label}"></button>`
       ).join('');
       $('#appIconThumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
-        S.appIcon = +b.dataset.appicon; save(); applyAppIcon(S.appIcon);
+        S.appIcon = b.dataset.appicon; save(); applyAppIcon(S.appIcon);
       });
     }
   }
