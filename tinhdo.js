@@ -141,3 +141,58 @@ const TINH_DO_DOCS = [
     ]
   }
 ];
+
+// Danh mục Tỉnh/Thành, Quận/Huyện và đầu mối Phật giáo chính thức (GHPGVN) đã xác minh
+const HN_PROVINCES = [
+  { id: 'hcm', name: 'TP. Hồ Chí Minh', region: 'nam', districts: ['Quận 1', 'Quận 3', 'Quận 4', 'Quận 5', 'Quận 6', 'Quận 7', 'Quận 8', 'Quận 10', 'Quận 11', 'Quận 12', 'Bình Thạnh', 'Gò Vấp', 'Phú Nhuận', 'Tân Bình', 'Tân Phú', 'Bình Tân', 'TP. Thủ Đức', 'Bình Chánh', 'Củ Chi', 'Hóc Môn', 'Nhà Bè', 'Cần Giờ'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN TP. Hồ Chí Minh', addr: 'Việt Nam Quốc Tự, 242–244 đường 3/2, Q.10, TP.HCM', phone: '028 3927 1243' },
+      { title: 'Văn phòng 2 TW GHPGVN', addr: 'Thiền viện Quảng Đức, 294 Nam Kỳ Khởi Nghĩa, Q.3, TP.HCM', phone: '028 3848 3080' }
+    ] },
+  { id: 'hn', name: 'Hà Nội', region: 'bac', districts: ['Ba Đình', 'Hoàn Kiếm', 'Hai Bà Trưng', 'Đống Đa', 'Tây Hồ', 'Cầu Giấy', 'Thanh Xuân', 'Hoàng Mai', 'Long Biên', 'Nam Từ Liêm', 'Bắc Từ Liêm', 'Hà Đông', 'Sơn Tây', 'Đông Anh', 'Gia Lâm', 'Thanh Trì', 'Sóc Sơn', 'Hoài Đức'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN TP. Hà Nội', addr: 'Chùa Bà Đá, 3 Nhà Thờ, Hoàn Kiếm, Hà Nội', phone: '024 3825 4203' },
+      { title: 'Văn phòng 1 TW GHPGVN', addr: 'Chùa Quán Sứ, 73 Quán Sứ, Hoàn Kiếm, Hà Nội', phone: '024 3942 2427' }
+    ] },
+  { id: 'dn', name: 'Đà Nẵng', region: 'trung', districts: ['Hải Châu', 'Thanh Khê', 'Sơn Trà', 'Ngũ Hành Sơn', 'Liên Chiểu', 'Cẩm Lệ', 'Hòa Vang'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN TP. Đà Nẵng', addr: 'Chùa Pháp Lâm, 574 Ông Ích Khiêm, Hải Châu, Đà Nẵng', phone: '0236 3823 870' }
+    ] },
+  { id: 'hue', name: 'TP. Huế (Thừa Thiên Huế)', region: 'trung', districts: ['Thuận Hóa', 'Phú Xuân', 'Hương Thủy', 'Hương Trà', 'Phong Điền', 'Phú Vang', 'Phú Lộc', 'Quảng Điền'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN TP. Huế', addr: '01 Sư Liễu Quán, Thuận Hóa, TP. Huế', phone: '0234 3822 180' }
+    ] },
+  { id: 'ct', name: 'Cần Thơ', region: 'nam', districts: ['Ninh Kiều', 'Bình Thủy', 'Cái Răng', 'Ô Môn', 'Thốt Nốt', 'Phong Điền', 'Cờ Đỏ', 'Thới Lai', 'Vĩnh Thạnh'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN TP. Cần Thơ', addr: 'Chùa Khánh Quang, 97 Nam Kỳ Khởi Nghĩa, Ninh Kiều, Cần Thơ', phone: '0292 3822 661' }
+    ] },
+  { id: 'dnai', name: 'Đồng Nai', region: 'nam', districts: ['TP. Biên Hòa', 'TP. Long Khánh', 'Long Thành', 'Nhơn Trạch', 'Trảng Bom', 'Vĩnh Cửu', 'Thống Nhất', 'Xuân Lộc', 'Định Quán'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN tỉnh Đồng Nai', addr: 'Chùa Tỉnh Hội, Hiệp Hòa, TP. Biên Hòa, Đồng Nai', phone: '0937 222 881' }
+    ] },
+  { id: 'bd', name: 'Bình Dương', region: 'nam', districts: ['TP. Thủ Dầu Một', 'TP. Thuận An', 'TP. Dĩ An', 'TP. Tân Uyên', 'TP. Bến Cát', 'Bàu Bàng', 'Dầu Tiếng', 'Phú Giáo'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN tỉnh Bình Dương', addr: 'Chùa Hội Khánh, Phú Cường, Thủ Dầu Một, Bình Dương', phone: '0274 3824 043' }
+    ] },
+  { id: 'ag', name: 'An Giang', region: 'nam', districts: ['TP. Long Xuyên', 'TP. Châu Đốc', 'Tân Châu', 'Châu Thành', 'Châu Phú', 'Chợ Mới', 'Thoại Sơn', 'Tịnh Biên', 'Tri Tôn'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN tỉnh An Giang', addr: 'Chùa Quảng Đức, 95 Tôn Đức Thắng, Long Xuyên, An Giang', phone: '0949 999 206' }
+    ] },
+  { id: 'kh', name: 'Khánh Hòa', region: 'trung', districts: ['TP. Nha Trang', 'TP. Cam Ranh', 'Ninh Hòa', 'Diên Khánh', 'Cam Lâm', 'Vạn Ninh'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN tỉnh Khánh Hòa', addr: 'Chùa Long Sơn, 20 đường 23/10, Nha Trang, Khánh Hòa', phone: '0258 3822 558' },
+      { title: 'Thường trực VP GHPGVN Khánh Hòa', addr: 'Thượng tọa Thích Thiện Phước (Chánh Thư ký)', phone: '0905 384 014' }
+    ] },
+  { id: 'hp', name: 'Hải Phòng', region: 'bac', districts: ['Hồng Bàng', 'Ngô Quyền', 'Lê Chân', 'Hải An', 'Kiến An', 'Đồ Sơn', 'Dương Kinh', 'Thủy Nguyên', 'An Dương', 'An Lão', 'Vĩnh Bảo'], offices: [] },
+  { id: 'brvt', name: 'Bà Rịa - Vũng Tàu', region: 'nam', districts: ['TP. Vũng Tàu', 'TP. Bà Rịa', 'Phú Mỹ', 'Long Điền', 'Đất Đỏ', 'Xuyên Mộc', 'Châu Đức'], offices: [] },
+  { id: 'ld', name: 'Lâm Đồng', region: 'trung', districts: ['TP. Đà Lạt', 'TP. Bảo Lộc', 'Đức Trọng', 'Lâm Hà', 'Di Linh', 'Đơn Dương', 'Lạc Dương'], offices: [] },
+  { id: 'na', name: 'Nghệ An', region: 'trung', districts: ['TP. Vinh', 'Cửa Lò', 'Nam Đàn', 'Diễn Châu', 'Quỳnh Lưu', 'Nghi Lộc', 'Hưng Nguyên', 'Đô Lương'], offices: [] },
+  { id: 'qn', name: 'Quảng Ninh', region: 'bac', districts: ['TP. Hạ Long', 'TP. Cẩm Phả', 'TP. Uông Bí', 'TP. Móng Cái', 'Đông Triều', 'Quảng Yên'], offices: [] },
+  { id: 'la', name: 'Long An', region: 'nam', districts: ['TP. Tân An', 'Kiến Tường', 'Bến Lức', 'Đức Hòa', 'Cần Đước', 'Cần Giuộc', 'Châu Thành'], offices: [] },
+  { id: 'tg', name: 'Tiền Giang', region: 'nam', districts: ['TP. Mỹ Tho', 'Gò Công', 'Cai Lậy', 'Châu Thành', 'Chợ Gạo', 'Cái Bè'], offices: [] }
+];
+const HN_FALLBACK = {
+  bac: { title: 'Văn phòng 1 TW GHPGVN (Phụ trách Miền Bắc)', addr: 'Chùa Quán Sứ, 73 Quán Sứ, Hoàn Kiếm, Hà Nội', phone: '024 3942 2427' },
+  trung: { title: 'Ban Trị sự GHPGVN TP. Đà Nẵng (Khu vực Miền Trung)', addr: 'Chùa Pháp Lâm, 574 Ông Ích Khiêm, Đà Nẵng', phone: '0236 3823 870' },
+  nam: { title: 'Văn phòng 2 TW GHPGVN (Phụ trách Miền Nam)', addr: 'Thiền viện Quảng Đức, 294 Nam Kỳ Khởi Nghĩa, Q.3, TP.HCM', phone: '028 3848 3080' }
+};
