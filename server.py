@@ -308,8 +308,7 @@ class Handler(SimpleHTTPRequestHandler):
             voice = 'vi-VN-HoaiMyNeural'
         rate_str = '+0%'
         try:
-            with TTS_LOCK:
-                audio = asyncio.run(synthesize(text, voice, rate_str))
+            audio = asyncio.run(synthesize(text, voice, rate_str))
         except Exception as e:
             self.send_error(502, f'TTS error: {e}')
             return

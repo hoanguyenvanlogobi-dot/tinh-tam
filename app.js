@@ -41,14 +41,27 @@
     });
   }
 
-  /* ---------- TTS (Chỉ dùng giọng Hoài My) ---------- */
-  let speechRun = 0, session = null, audioEl, audioUrl;
+  /* ---------- TTS (Ưu tiên giọng Hoài My, tự chuyển giọng thiết bị nếu không có máy chủ) ---------- */
+  let speechRun = 0, session = null, audioUrl, ttsDown = false;
+  const player = new Audio();
+  player.preload = 'auto';
   const neuralCache = new Map();
   $('#rate').value = S.rate || '1';
 
+  function unlockAudio() {
+    try {
+      player.muted = true;
+      player.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const pr = player.play();
+      if (pr && pr.then) pr.then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+      else { player.pause(); player.muted = false; }
+    } catch { player.muted = false; }
+  }
   function cancelAudio() {
-    if (audioEl) { audioEl.onended = null; audioEl.onerror = null; try { audioEl.pause(); } catch {} audioEl = null; }
+    player.onended = null; player.onerror = null;
+    try { player.pause(); } catch {}
     if (audioUrl) { URL.revokeObjectURL(audioUrl); audioUrl = null; }
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch {}
   }
   function clearHighlight(nodes) {
     (nodes || []).forEach(n => n && n.classList.remove('speaking'));
@@ -96,23 +109,58 @@
     return out;
   }
   async function fetchNeural(text) {
+    if (ttsDown) throw new Error('NO_BACKEND');
     if (neuralCache.has(text)) return neuralCache.get(text);
     const p = (async () => {
-      for (let i = 0; i < 4; i++) {
-        const r = await fetch('/api/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ voice: 'vi-VN-HoaiMyNeural', rate: 1, text })
-        });
-        if (r.ok) return r.blob();
-        if (r.status === 404) throw new Error('NO_BACKEND');
-        await new Promise(res => setTimeout(res, 300));
+      for (let i = 0; i < 2; i++) {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 5500);
+        try {
+          const r = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ voice: 'vi-VN-HoaiMyNeural', rate: 1, text }),
+            signal: ctrl.signal
+          });
+          clearTimeout(tm);
+          if (r.ok) return r.blob();
+          if (r.status === 404 || r.status === 405 || r.status === 501) { ttsDown = true; throw new Error('NO_BACKEND'); }
+        } catch (err) {
+          clearTimeout(tm);
+          if (err && err.message === 'NO_BACKEND') throw err;
+        }
+        await new Promise(res => setTimeout(res, 200));
       }
       throw new Error('TTS_FAILED');
     })().catch(err => { neuralCache.delete(text); throw err; });
     if (neuralCache.size > 60) neuralCache.delete(neuralCache.keys().next().value);
     neuralCache.set(text, p);
     return p;
+  }
+  function pickViVoice() {
+    if (!window.speechSynthesis) return null;
+    const vs = speechSynthesis.getVoices() || [];
+    return vs.find(v => /vi/i.test(v.lang) && /hoaimy|linh/i.test(v.name)) ||
+      vs.find(v => /vi/i.test(v.lang)) || null;
+  }
+  function speakBrowser(text, rate, token, onDone, onFail) {
+    if (!window.speechSynthesis) { onFail(); return; }
+    const sentences = (text.match(/.{1,190}(?:[.,;!?\n]+|\s+|$)|\S{1,190}/gu) || []).map(s => s.trim()).filter(Boolean);
+    if (!sentences.length) { onDone(); return; }
+    let idx = 0;
+    const voice = pickViVoice();
+    const next = () => {
+      if (token !== speechRun) return;
+      if (idx >= sentences.length) { onDone(); return; }
+      const u = new SpeechSynthesisUtterance(sentences[idx++]);
+      u.lang = 'vi-VN';
+      if (voice) u.voice = voice;
+      u.rate = rate;
+      u.onend = next;
+      u.onerror = () => { if (token === speechRun) onFail(); };
+      speechSynthesis.speak(u);
+    };
+    next();
   }
   async function playChunk() {
     if (!session) return;
@@ -130,41 +178,52 @@
       a.nodes[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     const rate = +$('#rate').value || 1;
+    const useBrowser = () => {
+      if (token !== speechRun) return;
+      if (a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · Giọng thiết bị`;
+      speakBrowser(part.text, rate, token, () => {
+        if (token !== speechRun) return;
+        a.index++; playChunk();
+      }, () => {
+        if (token !== speechRun) return;
+        const info = a.info;
+        stopSpeak();
+        if (info) info.textContent = 'Trình duyệt chưa hỗ trợ đọc giọng nói trên thiết bị này.';
+      });
+    };
+    if (!hasBackend || ttsDown) { useBrowser(); return; }
     if (a.info) a.info.textContent = `Đang tải giọng Hoài My (${a.index + 1} / ${a.parts.length})…`;
     try {
       const blob = await fetchNeural(part.text);
       if (token !== speechRun) return;
-      const nextPart = a.parts[a.index + 1];
-      if (nextPart) fetchNeural(nextPart.text).catch(() => {});
+      for (let k = 1; k <= 2; k++) {
+        const np = a.parts[a.index + k];
+        if (np) fetchNeural(np.text).catch(() => {});
+      }
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
       audioUrl = URL.createObjectURL(blob);
-      audioEl = new Audio(audioUrl);
-      audioEl.playbackRate = rate;
-      audioEl.onended = () => {
+      player.src = audioUrl;
+      player.playbackRate = rate;
+      player.onended = () => {
         if (token !== speechRun) return;
-        cancelAudio(); a.index++; playChunk();
+        a.index++; playChunk();
       };
-      audioEl.onerror = () => {
+      player.onerror = () => {
         if (token !== speechRun) return;
-        cancelAudio(); a.index++; playChunk();
+        useBrowser();
       };
-      await audioEl.play();
+      await player.play();
       if (token === speechRun && a.info) a.info.textContent = `Đang đọc · ${a.index + 1} / ${a.parts.length} · Hoài My`;
     } catch (e) {
       if (token !== speechRun) return;
-      if (e && e.message === 'NO_BACKEND') {
-        const info = a.info;
-        stopSpeak();
-        if (info) info.textContent = 'Giọng Hoài My cần chạy cùng máy chủ server.py.';
-        return;
-      }
-      a.index++;
-      playChunk();
+      useBrowser();
     }
   }
   function startSpeech(btn, info, parts, onEnd) {
     if (session && session.btn === btn) { stopSpeak(); return; }
     stopSpeak();
     if (!parts.length) { if (info) info.textContent = 'Không có nội dung để đọc.'; return; }
+    unlockAudio();
     session = { btn, info, initial: btn.textContent, index: 0, parts, onEnd };
     btn.textContent = btn === $('#speakAll') ? 'Tạm dừng' : 'Dừng đọc';
     $('#stopAll').hidden = btn !== $('#speakAll');
@@ -172,7 +231,7 @@
   }
   $('#rate').onchange = () => {
     S.rate = $('#rate').value; save();
-    if (audioEl) audioEl.playbackRate = +S.rate || 1;
+    player.playbackRate = +S.rate || 1;
   };
 
   /* ---------- Tabs ---------- */
