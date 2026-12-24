@@ -553,6 +553,27 @@ body.dark .buddhaFrame { background: linear-gradient(135deg, #9c7c41, #4a3d24); 
 .hnRow small { color: #637970; font-size: 13px; }
 .hnRow .hnActions { display: flex; flex-direction: row; gap: 6px; align-items: center; flex-shrink: 0; }
 .hnRow .hnActions a { white-space: nowrap; text-decoration: none; }
+.lunarBar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 14px; border-radius: 14px;
+  background: #fffef9e8; border: 1px solid #d1ded7; font-size: 13.5px;
+}
+.lunarBar > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.lunarBar b { font-weight: 600; }
+.lunarBar small { color: #637970; font-size: 12.5px; }
+.lunarBar .lunarActs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.dharmaCard { margin-top: 14px; }
+.dharmaHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dharmaHead h3 { margin: 0; font: 17px Georgia, serif; }
+.dharmaQuote {
+  margin: 0 0 8px; padding: 10px 14px; border-left: 3px solid #c7933b; border-radius: 8px;
+  background: #f5f6eb; font: 16px/1.65 Georgia, serif; white-space: pre-line;
+}
+.dharmaMeaning { margin: 0 0 10px; font-size: 14px; color: #4b665d; }
+.dharmaFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+body.dark .lunarBar { background: #14241fe8; border-color: #2b473e; }
+body.dark .lunarBar small, body.dark .dharmaMeaning { color: #9eb5ab; }
+body.dark .dharmaQuote { background: #101d19; border-left-color: #c69149; }
 body.dark .hnGuide, body.dark .hnRow small { color: #9eb5ab; }
 body.dark .hnRow { background: #101d19; border-color: #2b473e; }
 @media (max-width: 600px) { .hnForm, .hnLookup { grid-template-columns: 1fr; } }
