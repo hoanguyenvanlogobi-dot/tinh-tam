@@ -196,6 +196,42 @@ const VAN_KHAN = [
     ]
   },
   {
+    id: 'vk-mung2-tet',
+    cat: 'tet',
+    title: 'Văn khấn Mùng 2 Tết Nguyên Đán',
+    when: 'Ngày Mùng 2 tháng Giêng Âm lịch',
+    offerings: 'Hương, hoa tươi, trái cây, trà nước, bánh chưng và mâm cơm cúng gia tiên.',
+    lines: [
+      'Nam mô A Di Đà Phật! (3 lần)',
+      'Con kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.',
+      'Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần, Thổ địa, Táo quân.',
+      'Con kính lạy Tổ tiên, Cao Tằng Tổ Khảo, Cao Tằng Tổ Tỷ, chư vị Hương linh nội ngoại.',
+      'Hôm nay là ngày Mùng 2 tháng Giêng năm … (Âm lịch).',
+      'Tín chủ con là: {NAME}, cùng toàn gia ngụ tại: …',
+      'Nhân ngày xuân Mùng 2 Tết, gia đình chúng con thành tâm dâng hương hoa, trà quả và mâm cơm kính mời chư vị Tôn thần, ông bà tổ tiên nội ngoại thụ hưởng.',
+      'Cúi xin chư vị Tôn thần và gia tiên phù hộ cho đại gia đình trên dưới hòa thuận, anh em sum vầy, sức khỏe an khang, mọi việc trong năm mới đều thuận lợi, cát tường.',
+      'Nam mô A Di Đà Phật! (3 lần)'
+    ]
+  },
+  {
+    id: 'vk-mung3-tet',
+    cat: 'tet',
+    title: 'Văn khấn Mùng 3 Tết Nguyên Đán',
+    when: 'Ngày Mùng 3 tháng Giêng Âm lịch',
+    offerings: 'Hương, hoa tươi, trái cây, trà nước, xôi chè hoặc mâm cơm thanh tịnh.',
+    lines: [
+      'Nam mô A Di Đà Phật! (3 lần)',
+      'Con kính lạy mười phương chư Phật, chư vị Bồ Tát.',
+      'Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần, Bản gia Thổ công, Táo quân.',
+      'Con kính lạy Tổ tiên nội ngoại, Cửu huyền Thất tổ.',
+      'Hôm nay là ngày Mùng 3 tháng Giêng năm … (Âm lịch).',
+      'Tín chủ con là: {NAME}, ngụ tại: …',
+      'Trong không khí đầu xuân ấm áp ngày Mùng 3 Tết, tín chủ con thành tâm thắp nén tâm hương, dâng lễ bạc lòng thành lên Tam Bảo, chư vị Tôn thần và gia tiên.',
+      'Kính nguyện gia đình một năm mới tâm thân an ổn, làm ăn chân chính hanh thông, biết gieo nhân lành và tích lũy phước đức mỗi ngày.',
+      'Nam mô A Di Đà Phật! (3 lần)'
+    ]
+  },
+  {
     id: 'vk-hoa-vang',
     cat: 'tet',
     title: 'Văn khấn Lễ Hóa Vàng (Tiễn gia tiên sau Tết)',
@@ -209,6 +245,42 @@ const VAN_KHAN = [
       'Tín chủ con là: {NAME}, cùng toàn gia ngụ tại: …',
       'Những ngày đầu xuân đã viên mãn, tín chủ con thành tâm sửa biện lễ tạ kính dâng lên chư vị Tôn thần và ông bà tổ tiên.',
       'Chúng con xin bái tạ và kính tiễn gia tiên nội ngoại, cúi xin Tổ tiên tiếp tục che chở, phù hộ cho con cháu suốt cả năm bình an, thuận hòa, tinh tấn tu sửa thân tâm.',
+      'Nam mô A Di Đà Phật! (3 lần)'
+    ]
+  },
+  {
+    id: 'vk-thanh-minh',
+    cat: 'tet',
+    title: 'Văn khấn Tiết Thanh Minh (Tảo mộ & Gia tiên)',
+    when: 'Tiết Thanh Minh (khoảng đầu tháng Ba Âm lịch)',
+    offerings: 'Hương, hoa tươi, trái cây, nước sạch, trầu cau, bánh kẹo hoặc xôi chè.',
+    lines: [
+      'Nam mô A Di Đà Phật! (3 lần)',
+      'Con kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.',
+      'Con kính lạy ngài Địa Tạng Vương Bồ Tát, ngài Bản cảnh Thành hoàng, Thổ địa, Sơn thần cai quản nơi phần mộ.',
+      'Con kính lạy Tổ tiên, ông bà, cha mẹ và chư vị Hương linh họ …',
+      'Hôm nay là ngày … tháng … năm … (Âm lịch), nhân tiết Thanh Minh tảo mộ.',
+      'Tín chủ con là: {NAME}, cùng con cháu trong gia đình thành tâm sửa biện hương hoa, lễ vật thanh tịnh dâng lên trước phần mộ và bàn thờ gia tiên.',
+      'Chúng con xin phép chư vị Tôn thần được dọn dẹp, sửa sang phần mộ cho sạch đẹp, trang nghiêm; đồng thời kính mời hương linh gia tiên về chứng giám lòng hiếu kính của con cháu.',
+      'Nguyện đem công đức lành hôm nay hồi hướng cho chư vị Hương linh được nhẹ nhàng siêu thoát, an trú nơi cõi lành; phù hộ con cháu đời đời hiếu thuận, bình an.',
+      'Nam mô A Di Đà Phật! (3 lần)'
+    ]
+  },
+  {
+    id: 'vk-ngay-gio',
+    cat: 'tet',
+    title: 'Văn khấn Ngày Giỗ (Giỗ Ông Bà / Cha Mẹ / Thân nhân)',
+    when: 'Ngày kỵ (ngày mất theo Âm lịch) hằng năm',
+    offerings: 'Hương, hoa tươi, trái cây, trà nước, mâm cơm chay hoặc mặn (tùy gia phong).',
+    lines: [
+      'Nam mô A Di Đà Phật! (3 lần)',
+      'Con kính lạy mười phương chư Phật, Đức Địa Tạng Vương Bồ Tát, Đức Quán Thế Âm Bồ Tát.',
+      'Con kính lạy Hoàng Thiên Hậu Thổ chư vị Tôn thần, Bản gia Thổ địa, Táo quân.',
+      'Con kính lạy Tổ tiên nội ngoại, Cửu huyền Thất tổ.',
+      'Hôm nay là ngày … tháng … năm … (Âm lịch), chính ngày Giỗ của hương linh: … (họ tên/vai vế người quá cố).',
+      'Tín chủ con là: {NAME}, cùng toàn thể con cháu gia quyến thành tâm sửa biện hương hoa, trà quả, mâm cơm thanh tịnh kính dâng trước linh sàng.',
+      'Kính mời hương linh … cùng liệt vị Tổ tiên nội ngoại giáng lâm về nhà, chứng giám tấm lòng thành kính tưởng nhớ của con cháu, thụ hưởng lễ vật.',
+      'Chúng con xin hồi hướng công đức niệm Phật, làm lành hôm nay cầu cho hương linh … sớm được siêu sinh Tịnh Độ, lìa khổ được vui; đồng thời phù hộ cho gia đình trên thuận dưới hòa, giữ gìn nề nếp hiếu đạo.',
       'Nam mô A Di Đà Phật! (3 lần)'
     ]
   }
