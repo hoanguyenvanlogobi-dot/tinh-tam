@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -354,7 +354,11 @@
     <label class="check"><input type="checkbox" id="auto"> Tự ghi nhận khi gõ đúng câu niệm</label>
     <label class="check"><input type="checkbox" id="large"> Chữ lớn khi chép kinh</label>
     <label class="check"><input type="checkbox" id="showBuddha"> Hiện ảnh Phật tôn kính</label>
-    <p class="fine">Tiến độ và nội dung chỉ lưu trong trình duyệt trên thiết bị này. Xóa dữ liệu trang sẽ xóa cả nhật ký.</p>
+    <div class="appIconPick">
+      <span class="fine">Biểu tượng App (khi Thêm vào Màn hình chính)</span>
+      <div id="appIconThumbs" class="appIconThumbs"></div>
+    </div>
+    <p class="fine">Chọn biểu tượng trước khi bấm Chia sẻ → Thêm vào Màn hình chính. Tiến độ chỉ lưu trên thiết bị này.</p>
     <div class="row end"><button class="primary" autofocus>Xong</button></div>
   </form>
 </dialog>
@@ -456,6 +460,6 @@
 <script src="tinhdo.js?v=4"></script>
 <script src="lunar.js"></script>
 <script src="lake.js?v=9"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

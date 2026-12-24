@@ -952,7 +952,21 @@
   $('#practitioner').oninput = e => setUserName(e.target.value);
   $('#userName').oninput = e => setUserName(e.target.value);
 
-  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#showBuddha').checked = S.showBuddha !== false; $('#prefs').showModal(); $('#userName').blur(); $('#prefs .primary').focus(); };
+  function applyAppIcon(idx) {
+    const n = [1, 2, 3, 4, 5].includes(+idx) ? +idx : 1;
+    const apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if (apple) apple.href = `icon-${n}.png`;
+    if ($('#appIconThumbs')) {
+      $('#appIconThumbs').innerHTML = [1, 2, 3, 4, 5].map(i =>
+        `<button type="button" class="${i === n ? 'active' : ''}" data-appicon="${i}" aria-label="Biểu tượng ${i}"><img src="icon-${i}.png" alt="Icon ${i}"></button>`
+      ).join('');
+      $('#appIconThumbs').querySelectorAll('button').forEach(b => b.onclick = () => {
+        S.appIcon = +b.dataset.appicon; save(); applyAppIcon(S.appIcon);
+      });
+    }
+  }
+  applyAppIcon(S.appIcon || 1);
+  $('#openPrefs').onclick = () => { $('#userName').value = S.userName || ''; $('#auto').checked = S.auto; $('#large').checked = S.large; $('#showBuddha').checked = S.showBuddha !== false; applyAppIcon(S.appIcon || 1); $('#prefs').showModal(); $('#userName').blur(); $('#prefs .primary').focus(); };
   $('#auto').onchange = e => { S.auto = e.target.checked; save(); };
   $('#large').onchange = e => { S.large = e.target.checked; document.body.classList.toggle('large', S.large); save(); };
   $('#showBuddha').onchange = e => { S.showBuddha = e.target.checked; $('#buddhaArea').hidden = !S.showBuddha; save(); };

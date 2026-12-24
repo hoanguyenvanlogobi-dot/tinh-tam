@@ -574,6 +574,14 @@ body.dark .buddhaFrame { background: linear-gradient(135deg, #9c7c41, #4a3d24); 
 body.dark .lunarBar { background: #14241fe8; border-color: #2b473e; }
 body.dark .lunarBar small, body.dark .dharmaMeaning { color: #9eb5ab; }
 body.dark .dharmaQuote { background: #101d19; border-left-color: #c69149; }
+.appIconPick { margin: 10px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.appIconThumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.appIconThumbs button {
+  width: 44px; height: 44px; padding: 2px; border-radius: 12px;
+  border: 2px solid #d1ded7; background: #fffef9; transition: transform .15s, border-color .15s;
+}
+.appIconThumbs button.active { border-color: #265749; box-shadow: 0 0 0 2px #26574933; transform: scale(1.06); }
+.appIconThumbs img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
 body.dark .hnGuide, body.dark .hnRow small { color: #9eb5ab; }
 body.dark .hnRow { background: #101d19; border-color: #2b473e; }
 @media (max-width: 600px) { .hnForm, .hnLookup { grid-template-columns: 1fr; } }
