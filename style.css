@@ -548,6 +548,7 @@ body.dark .buddhaFrame { background: linear-gradient(135deg, #9c7c41, #4a3d24); 
 .hnRow div { display: flex; flex-direction: column; gap: 2px; }
 .hnRow small { color: #637970; font-size: 13px; }
 .hnRow .hnActions { display: flex; flex-direction: row; gap: 6px; align-items: center; }
+.hnRow .hnActions a { white-space: nowrap; text-decoration: none; }
 body.dark .hnGuide, body.dark .hnRow small { color: #9eb5ab; }
 body.dark .hnRow { background: #101d19; border-color: #2b473e; }
 @media (max-width: 600px) { .hnForm, .hnLookup { grid-template-columns: 1fr; } }
