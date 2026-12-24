@@ -139,6 +139,42 @@ const TINH_DO_DOCS = [
         p: '• Buổi sáng (15–20 phút): Niệm 108 biến Nam Mô A Di Đà Phật + 7 hoặc 21 biến Chú Vãng Sanh + đọc lời Hồi hướng.\n• Buổi tối (25–40 phút): Tụng 1–3 phẩm Kinh Địa Tạng (hoặc 2–4 phẩm Kinh Vô Lượng Thọ) + 7 biến Chú Vãng Sanh + Kệ Hồi Hướng cầu siêu.\n• Bạn có thể dùng ngay tab "Đọc & chép" (Kinh Địa Tạng, Kinh Vô Lượng Thọ, Chú Vãng Sanh) và tab "Trì niệm" trên trang web này để thực hành hằng ngày.'
       }
     ]
+  },
+  {
+    id: 'td-can-tranh',
+    cat: 'sau',
+    title: 'Những điều đại kỵ & lời khuyên CẦN TRÁNH khi có người thân mất',
+    sub: '7 điều cần tuyệt đối tránh lúc lâm chung, trong tang lễ và suốt 49 ngày để không làm động tâm hương linh',
+    sections: [
+      {
+        h: '1. Tránh khóc lóc, kêu gào, lay gọi bên người mất (nhất là 8–12 giờ đầu)',
+        p: 'Lúc vừa tắt thở, thần thức chưa rời hẳn thân xác và thính giác vẫn còn rất nhạy cảm. Tiếng khóc than thảm thiết hay việc ôm giữ, lay gọi dễ khiến người mất khởi tâm quyến luyến, đau xót hoặc bứt rứt, đánh mất chánh niệm. Người thân nếu quá xúc động nên tạm lánh sang phòng khác để giữ không gian thanh tịnh cho tiếng niệm Phật.'
+      },
+      {
+        h: '2. Tránh vội tắm rửa, thay áo, di chuyển mạnh hoặc đưa vào tủ lạnh ngay',
+        p: 'Trong ít nhất 8 giờ đầu (tốt nhất 8–12 giờ) sau khi ngừng thở, tránh đụng chạm, xoay trở thân thể người mất, tránh thay quần áo hay khâm liệm vội vàng vì dễ gây cảm giác đau đớn như bị dao cắt, làm phát sinh tâm sân hận. Nếu điều kiện y tế bắt buộc phải di chuyển sớm, cần thực hiện hết sức nhẹ nhàng và vẫn giữ tiếng niệm Phật liên tục.'
+      },
+      {
+        h: '3. Tránh tranh cãi, nói chuyện tài sản, nợ nần hoặc chuyện thị phi gia đình',
+        p: 'Tuyệt đối không bàn bạc phân chia tài sản, cãi vã hay nhắc lại hiềm khích cũ trước mặt người hấp hối hoặc bên linh cữu. Những lời nói ấy dễ khơi dậy tâm tham luyến hoặc oán giận nơi người mất, trở thành chướng ngại lớn cho việc siêu thoát.'
+      },
+      {
+        h: '4. Tránh sát sinh, giết mổ làm cỗ mặn đãi khách trong tang lễ và 49 ngày',
+        p: 'Kinh Địa Tạng (Phẩm 7) dạy rất rõ: gia đình không nên giết hại gia súc, gia cầm để tế lễ hay đãi khách trong lúc tang gia và suốt 49 ngày, vì tạo thêm nghiệp sát sẽ khiến người đã khuất phải gánh thêm oán kết, khó nhẹ nhàng siêu sinh. Nên đãi tiệc chay thanh tịnh, gọn nhẹ.'
+      },
+      {
+        h: '5. Tránh đốt vàng mã tràn lan, mê tín dị đoan và cúng bái tốn kém',
+        p: 'Vàng mã không mang lại lợi ích giải thoát thực sự theo tinh thần Phật giáo. Thay vì đốt nhiều vàng mã gây lãng phí và ô nhiễm, gia đình nên dùng phần kinh phí đó để bố thí, giúp đỡ người nghèo, phóng sinh đúng pháp hoặc ấn tống kinh sách rồi hồi hướng công đức cho người mất.'
+      },
+      {
+        h: '6. Tránh uống rượu bia, cười đùa ồn ào, hút thuốc và để vật nuôi đến gần linh sàng',
+        p: 'Không gian tang lễ cần sự trang nghiêm, thanh tịnh. Tuyệt đối tránh tụ tập ăn nhậu, đánh bài, nói chuyện phiếm ồn ào bên linh cữu; đồng thời không để chó, mèo đến gần hoặc nhảy qua thi hài.'
+      },
+      {
+        h: '7. Tránh nhạc hiếu bi lụy, kèn trống quá to làm át tiếng niệm Phật',
+        p: 'Nếu gia đình phát tâm trợ niệm theo Pháp môn Tịnh Độ, nên tránh mở nhạc tang sầu thảm hoặc thổi kèn đánh trống inh ỏi ngay lúc đang hộ niệm, vì âm thanh hỗn tạp dễ làm thần thức người mất hoảng loạn. Hãy giữ âm thanh niệm "Nam Mô A Di Đà Phật" êm dịu, đều đặn và trang nghiêm.'
+      }
+    ]
   }
 ];
 
