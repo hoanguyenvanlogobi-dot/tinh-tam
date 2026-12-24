@@ -111,5 +111,33 @@ const TINH_DO_DOCS = [
         p: 'Sau Chung thất (49 ngày) còn có lễ Bách nhật (100 ngày), Tiểu tường (Giỗ đầu 1 năm), Đại tường (Giỗ hết 2 năm) và ngày Giỗ hằng năm. Giữ tâm thành kính, mâm cúng thanh tịnh và gia đình hòa thuận là cách báo hiếu thiết thực nhất.'
       }
     ]
+  },
+  {
+    id: 'td-kinh-chu-cau-sieu',
+    cat: 'sau',
+    title: 'Kinh, chú tụng cho người mất: Số phẩm mỗi ngày & Lợi lạc',
+    sub: 'Gợi ý số phẩm Kinh Địa Tạng, Kinh Vô Lượng Thọ, Chú Vãng Sanh và danh hiệu Phật mỗi ngày',
+    sections: [
+      {
+        h: '1. Nguyên tắc chọn thời khóa: Thành tâm và đều đặn',
+        p: 'Trong Phật giáo, số lượng phẩm hay biến không phải là quy định cứng nhắc, mà cốt yếu ở sự thành tâm, thanh tịnh và đều đặn suốt 49 ngày (đặc biệt là 7 ngày tuần thất). Tùy thời gian và sức khỏe, gia đình có thể chọn tụng trọn bộ hoặc chia đều từng phẩm mỗi ngày.'
+      },
+      {
+        h: '2. Kinh Địa Tạng Bồ Tát Bổn Nguyện (13 phẩm)',
+        p: '• Số lượng mỗi ngày: Nếu nhiều người thay phiên, có thể tụng trọn 1 bộ (13 phẩm) trong ngày; nếu tụng cá nhân hoặc gia đình ít người, nên chia đều 1–3 phẩm/ngày (khoảng 15–30 phút/phẩm) để hoàn tất trọn bộ trong 5–13 ngày rồi lặp lại trong suốt 49 ngày.\n• Lợi lạc (Kinh Địa Tạng phẩm 7 & 12): Giúp hương linh hiểu rõ nhân quả, buông bỏ chấp trước oán kết để sớm siêu thoát. Theo phẩm 7, người đã mất nhận được 1/7 phần công đức từ việc tụng kinh làm phước hồi hướng, còn người sống trực tiếp tu tập nhận 6/7 phần công đức, gia đạo bình an, tăng trưởng thiện căn.'
+      },
+      {
+        h: '3. Kinh A Di Đà & Kinh Vô Lượng Thọ (48 phẩm)',
+        p: '• Số lượng mỗi ngày: Kinh A Di Đà ngắn gọn, thường tụng 1–3 biến/ngày (khoảng 10–15 phút/biến). Với Kinh Vô Lượng Thọ (48 phẩm), mỗi ngày có thể đọc 2–4 phẩm, hoặc đọc trọng tâm Phẩm 6 (Phát Đại Thệ Nguyện) và Phẩm 47–48.\n• Lợi lạc: Khai thị cho hương linh thấy rõ cảnh giới Tây Phương Cực Lạc thanh tịnh, phát khởi Tín – Nguyện nương theo 48 đại nguyện của Đức Phật A Di Đà để vãng sinh cõi lành.'
+      },
+      {
+        h: '4. Chú Vãng Sanh & Niệm danh hiệu Phật A Di Đà',
+        p: '• Số lượng mỗi ngày: Chú Vãng Sanh thường tụng 3, 7, 21 hoặc 108 biến/ngày; danh hiệu "Nam Mô A Di Đà Phật" trì niệm ít nhất 1–3 vòng tràng hạt (108–324 biến) hoặc nhiều hơn tùy sức.\n• Lợi lạc: Chú Vãng Sanh (Bạt Nhất Thiết Nghiệp Chướng Căn Bản Đắc Sinh Tịnh Độ Đà-la-ni) giúp tiêu trừ chướng duyên căn bản, giữ tâm hương linh an ổn; niệm danh hiệu Phật giúp giữ chánh niệm liên tục, không bị tán loạn.'
+      },
+      {
+        h: '5. Gợi ý thời khóa 1 ngày dễ áp dụng',
+        p: '• Buổi sáng (15–20 phút): Niệm 108 biến Nam Mô A Di Đà Phật + 7 hoặc 21 biến Chú Vãng Sanh + đọc lời Hồi hướng.\n• Buổi tối (25–40 phút): Tụng 1–3 phẩm Kinh Địa Tạng (hoặc 2–4 phẩm Kinh Vô Lượng Thọ) + 7 biến Chú Vãng Sanh + Kệ Hồi Hướng cầu siêu.\n• Bạn có thể dùng ngay tab "Đọc & chép" (Kinh Địa Tạng, Kinh Vô Lượng Thọ, Chú Vãng Sanh) và tab "Trì niệm" trên trang web này để thực hành hằng ngày.'
+      }
+    ]
   }
 ];
