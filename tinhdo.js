@@ -184,6 +184,11 @@ const HN_PROVINCES = [
       { title: 'Thường trực VP GHPGVN Khánh Hòa', addr: 'Thượng tọa Thích Thiện Phước (Chánh Thư ký)', phone: '0905 384 014' }
     ] },
   { id: 'hp', name: 'Hải Phòng', region: 'bac', districts: ['Hồng Bàng', 'Ngô Quyền', 'Lê Chân', 'Hải An', 'Kiến An', 'Đồ Sơn', 'Dương Kinh', 'Thủy Nguyên', 'An Dương', 'An Lão', 'Vĩnh Bảo'], offices: [] },
+  { id: 'sl', name: 'Sơn La', region: 'bac', districts: ['TP. Sơn La', 'Mộc Châu', 'Mai Sơn', 'Thuận Châu', 'Sông Mã', 'Sốp Cộp', 'Yên Châu', 'Phù Yên', 'Bắc Yên', 'Mường La', 'Quỳnh Nhai', 'Vân Hồ'],
+    offices: [
+      { title: 'Ban Trị sự GHPGVN tỉnh Sơn La', addr: 'Chùa Trúc Lâm Hưng Quốc, P. Chiềng Sinh, TP. Sơn La, Sơn La', phone: '0212 3909 988' },
+      { title: 'Chùa Trúc Lâm Hưng Quốc (Sơn La)', addr: 'Đường dây hỗ trợ Phật sự tỉnh Sơn La', phone: '0982 292 292' }
+    ] },
   { id: 'brvt', name: 'Bà Rịa - Vũng Tàu', region: 'nam', districts: ['TP. Vũng Tàu', 'TP. Bà Rịa', 'Phú Mỹ', 'Long Điền', 'Đất Đỏ', 'Xuyên Mộc', 'Châu Đức'], offices: [] },
   { id: 'ld', name: 'Lâm Đồng', region: 'trung', districts: ['TP. Đà Lạt', 'TP. Bảo Lộc', 'Đức Trọng', 'Lâm Hà', 'Di Linh', 'Đơn Dương', 'Lạc Dương'], offices: [] },
   { id: 'na', name: 'Nghệ An', region: 'trung', districts: ['TP. Vinh', 'Cửa Lò', 'Nam Đàn', 'Diễn Châu', 'Quỳnh Lưu', 'Nghi Lộc', 'Hưng Nguyên', 'Đô Lương'], offices: [] },
