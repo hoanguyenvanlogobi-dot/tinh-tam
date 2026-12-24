@@ -6,7 +6,7 @@
 <title>Tĩnh Tâm • Niệm Phật và chép kinh</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <canvas id="art" aria-hidden="true"></canvas>
@@ -37,6 +37,7 @@
     <button data-tab="practice" class="active">Trì niệm</button>
     <button data-tab="books">Đọc &amp; chép</button>
     <button data-tab="prayers">Văn khấn</button>
+    <button data-tab="pureland">Tịnh Độ</button>
     <button data-tab="merit">Công đức</button>
     <button data-tab="journal">Nhật ký</button>
   </nav>
@@ -170,6 +171,18 @@
     </div>
     <input id="vkSearch" class="entry" placeholder="Tìm bài văn khấn (vd: rằm, vu lan, giao thừa)…">
     <div id="vkList" class="vkList"></div>
+  </section>
+
+  <!-- TỊNH ĐỘ & HỘ NIỆM -->
+  <section id="pureland" class="tab" hidden>
+    <h2>Hiểu về Tịnh Độ &amp; Hộ niệm</h2>
+    <div id="tdCats" class="vkCats">
+      <button type="button" class="vkCat active" data-cat="all">Tất cả</button>
+      <button type="button" class="vkCat" data-cat="hieu">Hiểu về Tịnh Độ</button>
+      <button type="button" class="vkCat" data-cat="truoc">Trước khi mất</button>
+      <button type="button" class="vkCat" data-cat="sau">Sau khi mất &amp; 49 ngày</button>
+    </div>
+    <div id="tdList" class="vkList"></div>
   </section>
 
   <!-- CÔNG ĐỨC & CHỨNG NHẬN -->
@@ -418,7 +431,8 @@
 <script src="sutras.js"></script>
 <script src="phapcu.js"></script>
 <script src="vankhan.js"></script>
+<script src="tinhdo.js"></script>
 <script src="lake.js?v=9"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
