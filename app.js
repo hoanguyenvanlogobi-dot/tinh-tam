@@ -680,7 +680,6 @@
   /* ---------- Tịnh Độ & Hộ niệm ---------- */
   let tdCat = 'all';
   function renderTinhDo() {
-    renderHN();
     const rows = (typeof TINH_DO_DOCS !== 'undefined' ? TINH_DO_DOCS : []).filter(d => tdCat === 'all' || d.cat === tdCat);
     $('#tdList').innerHTML = rows.map(d =>
       `<button type="button" class="vkCard" data-td="${d.id}"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></button>`).join('');
@@ -723,22 +722,15 @@
     });
     const bhnHtml = list.map(b => {
       const tel = b.t.replace(/[^0-9+]/g, '');
-      return `<div class="hnRow"><div><b>${esc(b.n)}</b><small>${esc(b.l)} · ${esc(b.a)} · ${esc(b.t)}</small></div>` +
-        `<div class="hnActions"><a class="primary small" href="tel:${esc(tel)}">Gọi</a></div></div>`;
+      return `<div class="hnRow"><div><b>${esc(b.n)}</b><small>${esc(b.l)} · ${esc(b.a)}</small></div>` +
+        `<div class="hnActions"><a class="primary small" href="tel:${esc(tel)}">Gọi ${esc(b.t)}</a></div></div>`;
     }).join('');
     const offices = p.offices.length ? p.offices : [HN_FALLBACK[p.region]];
     const officeHtml = offices.map(o =>
-      `<div class="hnRow"><div><b>${esc(o.title)}</b><small>${esc(o.addr)} · ${esc(o.phone)}</small></div>` +
-      `<div class="hnActions"><a class="ghost small" href="tel:${esc(o.phone.replace(/\s+/g, ''))}">Gọi</a></div></div>`
+      `<div class="hnRow"><div><b>${esc(o.title)}</b><small>${esc(o.addr)}</small></div>` +
+      `<div class="hnActions"><a class="ghost small" href="tel:${esc(o.phone.replace(/\s+/g, ''))}">Gọi ${esc(o.phone)}</a></div></div>`
     ).join('');
-    const qHN = encodeURIComponent(`Ban hộ niệm ${dist} ${p.name}`);
-    const qPagoda = encodeURIComponent(`Chùa ${dist} ${p.name}`);
-    $('#hnResult').innerHTML = bhnHtml + officeHtml +
-    `<div class="row" style="justify-content:flex-start;margin-top:4px">` +
-      `<a class="ghost small" href="https://www.google.com/search?q=${qHN}" target="_blank" rel="noopener">Tìm Ban Hộ Niệm tại ${esc(dist)}, ${esc(p.name)}</a>` +
-      `<a class="ghost small" href="https://www.google.com/maps/search/${qPagoda}" target="_blank" rel="noopener">Tìm Chùa gần ${esc(dist)}, ${esc(p.name)}</a>` +
-    `</div>`;
-    if (document.activeElement !== $('#hnArea')) $('#hnArea').value = (dist ? dist + ', ' : '') + p.name;
+    $('#hnResult').innerHTML = bhnHtml + officeHtml;
   }
   function fillHNDistricts(provId) {
     const p = HN_PROVINCES.find(x => x.id === provId) || HN_PROVINCES[0];
@@ -752,25 +744,6 @@
     $('#hnDist').onchange = renderHNLookup;
     fillHNDistricts(HN_PROVINCES[0].id);
   }
-  function renderHN() {
-    const list = S.hnContacts || [];
-    $('#hnList').innerHTML = list.length ? list.map((c, i) =>
-      `<div class="hnRow"><div><b>${esc(c.name)}</b><small>${esc(c.phone)}${c.area ? ' · ' + esc(c.area) : ''}</small></div>` +
-      `<div class="hnActions"><a class="primary small" href="tel:${esc(c.phone.replace(/\s+/g, ''))}">Gọi</a>` +
-      `<button type="button" class="ghost small danger" data-delhn="${i}">Xóa</button></div></div>`).join('')
-      : '<p class="fine">Chưa có liên hệ nào được lưu. Bạn có thể lưu sẵn số điện thoại chùa hoặc Ban Hộ Niệm gần nhà để tiện liên hệ khi cần.</p>';
-    $('#hnList').querySelectorAll('[data-delhn]').forEach(b => b.onclick = () => {
-      S.hnContacts.splice(+b.dataset.delhn, 1); save(); renderHN();
-    });
-  }
-  $('#hnForm').onsubmit = e => {
-    e.preventDefault();
-    const name = $('#hnName').value.trim(), phone = $('#hnPhone').value.trim(), area = $('#hnArea').value.trim();
-    if (!name || !phone) return;
-    S.hnContacts = S.hnContacts || [];
-    S.hnContacts.unshift({ name, phone, area });
-    save(); $('#hnForm').reset(); renderHN();
-  };
 
   /* ---------- Công đức, điểm danh & chứng nhận ---------- */
   const CERT_STEP = 10800;
